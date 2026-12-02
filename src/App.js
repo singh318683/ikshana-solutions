@@ -230,10 +230,10 @@ function Wordmark() {
 function Rule() {
   return (
     <svg className="rule" viewBox="0 0 180 16" aria-hidden="true" focusable="false">
-      <line x1="0" y1="8" x2="72" y2="8" stroke="#C6A25A" strokeWidth="1" />
-      <line x1="108" y1="8" x2="180" y2="8" stroke="#C6A25A" strokeWidth="1" />
-      <path d="M90 1.5 L96.5 8 L90 14.5 L83.5 8 Z" fill="none" stroke="#7A1E2B" strokeWidth="1" />
-      <circle cx="90" cy="8" r="1.6" fill="#E4570E" />
+      <line x1="0" y1="8" x2="72" y2="8" stroke="#D4AF37" strokeWidth="1" />
+      <line x1="108" y1="8" x2="180" y2="8" stroke="#D4AF37" strokeWidth="1" />
+      <path d="M90 1.5 L96.5 8 L90 14.5 L83.5 8 Z" fill="none" stroke="#D4AF37" strokeWidth="1" />
+      <circle cx="90" cy="8" r="1.6" fill="#E8A317" />
     </svg>
   );
 }
@@ -242,7 +242,7 @@ function Mandala() {
   const petals = [0, 45, 90, 135, 180, 225, 270, 315];
   return (
     <svg className="hero__mandala" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-      <g fill="none" stroke="#C6A25A" strokeWidth="1">
+      <g fill="none" stroke="#D4AF37" strokeWidth="1">
         <circle cx="100" cy="100" r="16" />
         <circle cx="100" cy="100" r="34" />
         <circle cx="100" cy="100" r="68" />
