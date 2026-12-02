@@ -5,39 +5,130 @@ import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebas
 import { collection, onSnapshot, doc, setDoc, updateDoc, deleteDoc, addDoc, getDocs } from 'firebase/firestore';
 import { APPS_CATALOG } from './appsData';
 
-function appInitials(name) {
-  const parts = (name || '')
-    .replace(/[/:]/g, ' ')
-    .split(/\s+/)
-    .filter((w) => w && !['a', 'an', 'the', 'and', '&'].includes(w.toLowerCase()));
-  if (!parts.length) return '•';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[1][0]).toUpperCase();
+const FILTER_ORDER = [
+  'Spiritual & Astrology',
+  'Languages',
+  'Learning',
+  'Games & Utilities',
+];
+
+function buildFilters(apps) {
+  const seen = new Set();
+  apps.forEach((app) => {
+    const category = String(app.category || '').trim();
+    if (category) seen.add(category);
+  });
+  const ordered = FILTER_ORDER.filter((label) => seen.has(label));
+  const extras = [...seen].filter((label) => !FILTER_ORDER.includes(label));
+  return ['All', ...ordered, ...extras];
 }
 
-function AppIcon({ name, iconUrl }) {
-  const [failed, setFailed] = useState(false);
-  if (!iconUrl || failed) {
-    return (
-      <div className="app-card__icon app-card__icon--fallback" aria-hidden="true">
-        {appInitials(name)}
-      </div>
-    );
-  }
-  return (
-    <div className="app-card__icon app-card__icon--image">
-      <img
-        src={iconUrl}
-        alt={`${name} app icon`}
-        width="64"
-        height="64"
-        loading="lazy"
-        decoding="async"
-        onError={() => setFailed(true)}
-      />
-    </div>
-  );
-}
+const APP_FILTERS = buildFilters(APPS_CATALOG);
+
+const PRIVACY_PAGES = [
+  { href: '/privacy-vedic-math.html', label: 'Vedic Math privacy' },
+  { href: '/privacy.html', label: 'Vedic Math privacy (short)' },
+  { href: '/privacy-mathquest.html', label: 'MathQuest privacy' },
+  { href: '/privacy-parking-radar.html', label: 'Parking Radar privacy' },
+];
+
+const SERVICES = [
+  {
+    title: 'Custom software',
+    desc: 'Applications shaped around the way your work actually runs.',
+  },
+  {
+    title: 'Systems integration',
+    desc: 'The messy middle, joined up so data and tools finally agree.',
+  },
+  {
+    title: 'Data and analytics',
+    desc: 'Dashboards and reports that answer a question, not just display numbers.',
+  },
+  {
+    title: 'Process automation',
+    desc: 'The repetitive steps, handed to software so people can do the judgment.',
+  },
+  {
+    title: 'Technical consulting',
+    desc: 'A clear recommendation on architecture, tools and what not to build.',
+  },
+  {
+    title: 'Cloud and infrastructure',
+    desc: 'Hosting that stays up, stays understandable, and can grow.',
+  },
+];
+
+const WEBSITE_TIERS = [
+  {
+    name: 'Starter',
+    price: '$499',
+    note: 'one-time',
+    features: ['Single-page site', 'Mobile responsive', '1 revision round', 'Delivered in about a week'],
+    highlight: false,
+  },
+  {
+    name: 'Professional',
+    price: '$1,499',
+    note: 'one-time',
+    features: ['Up to 5 pages', 'Contact form', 'Basic SEO setup', '3 revision rounds'],
+    highlight: true,
+  },
+  {
+    name: 'Business',
+    price: '$2,999+',
+    note: 'starting at',
+    features: ['Custom design', 'CMS / admin panel', 'Unlimited pages', 'Ongoing support'],
+    highlight: false,
+  },
+];
+
+const APP_TIERS = [
+  {
+    name: 'Starter App',
+    price: '$2,999',
+    note: 'one-time',
+    features: ['Single platform (iOS or Android)', 'Up to 5 screens', 'Basic UI/UX design', '2 revision rounds'],
+    highlight: false,
+  },
+  {
+    name: 'Professional App',
+    price: '$5,999',
+    note: 'one-time',
+    features: ['iOS and Android', 'Up to 12 screens', 'Backend / API integration', 'Store submission'],
+    highlight: true,
+  },
+  {
+    name: 'Enterprise App',
+    price: '$9,999+',
+    note: 'starting at',
+    features: ['Custom architecture', 'Admin dashboard and analytics', 'Notifications, payments, auth', 'Ongoing maintenance'],
+    highlight: false,
+  },
+];
+
+const FOCUS_AREAS = [
+  {
+    title: 'Culture and spirituality',
+    desc: 'Calendars, vrat, Vedas and Vaastu for daily practice.',
+  },
+  {
+    title: 'Astrology',
+    desc: 'Kundli, horoscope and panchang, explained in plain words.',
+  },
+  {
+    title: 'Language learning',
+    desc: 'Spoken Punjabi, Gujarati, Bengali, Tamil and Telugu.',
+  },
+  {
+    title: 'Education',
+    desc: 'Vedic math, children’s math, and learning by ear.',
+  },
+  {
+    title: 'Utilities',
+    desc: 'Small tools for ordinary days, like finding the car.',
+  },
+];
 
 const DEFAULT_PRODUCTS = [
   {
@@ -52,9 +143,215 @@ const DEFAULT_PRODUCTS = [
   },
 ];
 
+function appInitials(name) {
+  const parts = String(name || '')
+    .replace(/[/:]/g, ' ')
+    .split(/\s+/)
+    .filter((word) => word && !['a', 'an', 'the', 'and', '&'].includes(word.toLowerCase()));
+  if (!parts.length) return 'I';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
+function asTags(tags) {
+  if (Array.isArray(tags)) return tags.map((tag) => String(tag).trim()).filter(Boolean);
+  if (typeof tags === 'string') return tags.split(',').map((tag) => tag.trim()).filter(Boolean);
+  return [];
+}
+
+function normalizeProduct(id, data) {
+  return {
+    id,
+    icon: data.icon || '',
+    name: data.name || '',
+    tagline: data.tagline || '',
+    desc: data.desc || '',
+    tags: asTags(data.tags),
+    ctaText: data.ctaText || '',
+    ctaLink: data.ctaLink || '',
+  };
+}
+
+function isPublicProduct(product) {
+  const name = String(product?.name || '').trim();
+  const tagline = String(product?.tagline || '').trim();
+  const desc = String(product?.desc || '').trim();
+  if (!name || name.toLowerCase() === 'new product') return false;
+  if (!tagline || !desc) return false;
+  return true;
+}
+
+function isImageIcon(icon) {
+  return typeof icon === 'string' && /^https?:\/\//i.test(icon.trim());
+}
+
+function AppIcon({ name, iconUrl, eager = false }) {
+  const [failed, setFailed] = useState(false);
+  const src = String(iconUrl || '').trim();
+
+  if (!src || failed) {
+    return (
+      <span className="app-icon app-icon--fallback" aria-hidden="true">
+        {appInitials(name)}
+      </span>
+    );
+  }
+
+  return (
+    <span className="app-icon">
+      <img
+        src={src}
+        alt=""
+        width="64"
+        height="64"
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        onLoad={(event) => {
+          const img = event.currentTarget;
+          if (img.naturalWidth < 2 || img.naturalHeight < 2) setFailed(true);
+        }}
+      />
+    </span>
+  );
+}
+
+function Wordmark() {
+  return (
+    <a href="#top" className="wordmark" aria-label="Ikshana, back to top">
+      <span className="wordmark__mark" aria-hidden="true">I</span>
+      <span className="wordmark__name">Ikshana</span>
+      <span className="wordmark__dev" lang="hi">ईक्षण</span>
+    </a>
+  );
+}
+
+function Rule() {
+  return (
+    <svg className="rule" viewBox="0 0 180 16" aria-hidden="true" focusable="false">
+      <line x1="0" y1="8" x2="72" y2="8" stroke="#C6A25A" strokeWidth="1" />
+      <line x1="108" y1="8" x2="180" y2="8" stroke="#C6A25A" strokeWidth="1" />
+      <path d="M90 1.5 L96.5 8 L90 14.5 L83.5 8 Z" fill="none" stroke="#7A1E2B" strokeWidth="1" />
+      <circle cx="90" cy="8" r="1.6" fill="#E4570E" />
+    </svg>
+  );
+}
+
+function Mandala() {
+  const petals = [0, 45, 90, 135, 180, 225, 270, 315];
+  return (
+    <svg className="hero__mandala" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="#C6A25A" strokeWidth="1">
+        <circle cx="100" cy="100" r="16" />
+        <circle cx="100" cy="100" r="34" />
+        <circle cx="100" cy="100" r="68" />
+        <circle cx="100" cy="100" r="90" />
+        {petals.map((deg) => (
+          <path
+            key={deg}
+            d="M100 12 C114 42 114 60 100 78 C86 60 86 42 100 12 Z"
+            transform={`rotate(${deg} 100 100)`}
+          />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+function AppleMark() {
+  return (
+    <svg className="store-badge__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path
+        fill="currentColor"
+        d="M11.18 8.36c0-1.58 1.29-2.34 1.35-2.38-.74-1.08-1.89-1.23-2.29-1.24-.97-.1-1.9.57-2.39.57-.5 0-1.26-.56-2.07-.54-1.06.02-2.05.62-2.6 1.57-1.11 1.93-.28 4.78.8 6.34.53.76 1.16 1.61 1.99 1.58.8-.03 1.1-.51 2.07-.51.96 0 1.24.51 2.08.49.86-.01 1.4-.77 1.92-1.54.61-.88.86-1.74.87-1.78-.02-.01-1.67-.64-1.73-2.56zM9.72 3.86c.44-.53.73-1.27.65-2-.63.03-1.39.42-1.84.95-.4.47-.76 1.22-.66 1.93.7.05 1.42-.36 1.85-.88z"
+      />
+    </svg>
+  );
+}
+
+function PlayMark() {
+  return (
+    <svg className="store-badge__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path fill="currentColor" d="M3.1 1.9v12.2c0 .55.6.89 1.07.6l9.1-6.1c.45-.3.45-.97 0-1.27l-9.1-6.1c-.47-.29-1.07.05-1.07.67z" />
+    </svg>
+  );
+}
+
+function StoreLinks({ app }) {
+  return (
+    <div className="store-row">
+      {app.appStoreLink ? (
+        <a
+          className="store-badge"
+          href={app.appStoreLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${app.name} on the App Store`}
+        >
+          <AppleMark />
+          <span>App Store</span>
+        </a>
+      ) : null}
+      {app.playStoreLink ? (
+        <a
+          className="store-badge"
+          href={app.playStoreLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${app.name} on Google Play`}
+        >
+          <PlayMark />
+          <span>Google Play</span>
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
+function SectionHeading({ eyebrow, title, sub, id }) {
+  return (
+    <div className="section__header">
+      {eyebrow ? <p className="section__eyebrow">{eyebrow}</p> : null}
+      <h2 className="section__title" id={id}>{title}</h2>
+      <Rule />
+      {sub ? <p className="section__sub">{sub}</p> : null}
+    </div>
+  );
+}
+
+function PricingCard({ tier }) {
+  return (
+    <article className={`pricing-card${tier.highlight ? ' pricing-card--highlight' : ''}`}>
+      {tier.highlight ? <p className="pricing-card__badge">Most popular</p> : null}
+      <h3 className="pricing-card__name">{tier.name}</h3>
+      <p className="pricing-card__price">{tier.price}</p>
+      <p className="pricing-card__note">{tier.note}</p>
+      <ul className="pricing-card__features">
+        {tier.features.map((feature) => (
+          <li key={feature}>{feature}</li>
+        ))}
+      </ul>
+      <a href="#contact" className={`btn ${tier.highlight ? 'btn--primary' : 'btn--ghost'}`}>Get started</a>
+    </article>
+  );
+}
+
+function GearIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+      <path
+        fill="currentColor"
+        d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.2 7.2 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.58.23-1.12.54-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.6.22l2.39-.96c.51.4 1.05.71 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.58-.23 1.12-.54 1.63-.94l2.39.96c.22.09.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"
+      />
+    </svg>
+  );
+}
+
 function App() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [appFilter, setAppFilter] = useState('All');
   const [formData, setFormData] = useState({ from_name: '', from_email: '', industry: '', message: '' });
   const [formStatus, setFormStatus] = useState('idle');
 
@@ -67,32 +364,30 @@ function App() {
   const [adminError, setAdminError] = useState('');
   const [showAdminPanel, setShowAdminPanel] = useState(false);
 
-  // The public Apps section is rendered from the static catalog in
-  // appsData.js, not from Firestore, so stale Firestore app docs no
-  // longer affect the live site. Products still sync live from Firestore.
+  const visibleApps = appFilter === 'All'
+    ? APPS_CATALOG
+    : APPS_CATALOG.filter((app) => app.category === appFilter);
+  const visibleProducts = products.filter(isPublicProduct);
+
   useEffect(() => {
     const unsubProducts = onSnapshot(collection(db, 'products'), (snap) => {
       if (!snap.empty) {
-        setProducts(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+        setProducts(snap.docs.map((item) => normalizeProduct(item.id, item.data())));
       }
     });
     return () => { unsubProducts(); };
   }, []);
 
-  // Track Firebase Auth state so admin controls only show when logged in.
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => setIsAdmin(!!user));
     return () => unsub();
   }, []);
 
-  // One-time seed: if the products collection is empty (first run
-  // after connecting Firebase), populate it from the current defaults.
-  // Apps are no longer stored in or seeded to Firestore.
   const seedFirestoreIfEmpty = async () => {
     const productsSnap = await getDocs(collection(db, 'products'));
     if (productsSnap.empty) {
-      for (const p of DEFAULT_PRODUCTS) {
-        const { id, ...rest } = p;
+      for (const product of DEFAULT_PRODUCTS) {
+        const { id, ...rest } = product;
         await setDoc(doc(db, 'products', id), rest);
       }
     }
@@ -142,8 +437,7 @@ function App() {
   };
 
   const updateProductTags = (id, value) => {
-    const tags = value.split(',').map(t => t.trim()).filter(Boolean);
-    updateProduct(id, 'tags', tags);
+    updateProduct(id, 'tags', value.split(',').map((tag) => tag.trim()).filter(Boolean));
   };
 
   const removeProduct = async (id) => {
@@ -189,575 +483,590 @@ function App() {
   };
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener('scroll', onScroll);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.key !== 'Escape') return;
+      if (showAdminPanel) setShowAdminPanel(false);
+      else if (showAdminLogin) setShowAdminLogin(false);
+      else if (menuOpen) setMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth > 1039) setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [menuOpen, showAdminLogin, showAdminPanel]);
+
+  useEffect(() => {
+    const lock = menuOpen || showAdminLogin || showAdminPanel;
+    document.body.style.overflow = lock ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [menuOpen, showAdminLogin, showAdminPanel]);
+
+  const closeMenu = () => setMenuOpen(false);
+
   return (
-    <div className="site">
-      {/* NAV */}
-      <nav className={`nav ${scrolled ? 'nav--scrolled' : ''}`}>
+    <div className="site" id="top">
+      <a className="skip-link" href="#main">Skip to content</a>
+
+      <nav className={`nav${scrolled ? ' nav--scrolled' : ''}${menuOpen ? ' nav--open' : ''}`} aria-label="Primary">
         <div className="nav__inner">
-          <div className="nav__logo">
-            <span className="logo-mark">I</span>
-            <span className="logo-text">kshana</span>
-          </div>
-          <ul className={`nav__links ${menuOpen ? 'nav__links--open' : ''}`}>
-            <li><a href="#services" onClick={() => setMenuOpen(false)}>Services</a></li>
-            <li><a href="#website-pricing" onClick={() => setMenuOpen(false)}>Pricing</a></li>
-            <li><a href="#about" onClick={() => setMenuOpen(false)}>About</a></li>
-            <li><a href="#industries" onClick={() => setMenuOpen(false)}>Industries</a></li>
-            <li><a href="#apps" onClick={() => setMenuOpen(false)}>Apps</a></li>
-            <li><a href="#products" onClick={() => setMenuOpen(false)}>Products</a></li>
-            <li><a href="#founder" onClick={() => setMenuOpen(false)}>Leadership</a></li>
-            <li><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a></li>
-          </ul>
-          <button className="nav__cta" href="#contact">Get in Touch</button>
-          <button className="nav__hamburger" onClick={() => setMenuOpen(!menuOpen)}>
-            <span /><span /><span />
+          <Wordmark />
+          <button
+            type="button"
+            className={`nav__hamburger${menuOpen ? ' is-open' : ''}`}
+            aria-expanded={menuOpen}
+            aria-controls="site-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? (
+              <svg className="nav__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            ) : (
+              <svg className="nav__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            )}
+            <span className="visually-hidden">{menuOpen ? 'Close menu' : 'Open menu'}</span>
           </button>
+          <div id="site-menu" className={`nav__panel${menuOpen ? ' is-open' : ''}`}>
+            <ul className="nav__links">
+              <li><a href="#apps" onClick={closeMenu}>Apps</a></li>
+              <li><a href="#products" onClick={closeMenu}>Products</a></li>
+              <li><a href="#services" onClick={closeMenu}>Services</a></li>
+              <li><a href="#pricing" onClick={closeMenu}>Pricing</a></li>
+              <li><a href="#about" onClick={closeMenu}>About</a></li>
+              <li><a href="#contact" onClick={closeMenu}>Contact</a></li>
+            </ul>
+            <a className="nav__cta" href="#contact" onClick={closeMenu}>Get in Touch</a>
+          </div>
         </div>
       </nav>
 
-      {/* HERO */}
-      <section className="hero">
-        <div className="hero__bg">
-          <div className="hero__grid" />
-          <div className="hero__glow" />
-        </div>
-        <div className="hero__content">
-          <div className="hero__badge">Technology Solutions</div>
-          <h1 className="hero__title">
-            See the problem.<br />
-            <span className="hero__title--accent">Solve it right.</span>
-          </h1>
-          <p className="hero__sub">
-            Ikshana Solutions bridges the gap between complex real-world challenges
-            and intelligent technology — across telecom and education.
-          </p>
-          <div className="hero__actions">
-            <a href="#services" className="btn btn--primary">Explore Services</a>
-            <a href="#contact" className="btn btn--ghost">Talk to Us</a>
-          </div>
-        </div>
-        <div className="hero__scroll-hint">
-          <span>Scroll</span>
-          <div className="hero__scroll-line" />
-        </div>
-      </section>
-
-      {/* STATS */}
-      <section className="stats">
-        <div className="container stats__grid">
-          {[
-            { number: '3+', label: 'Core Industries' },
-            { number: '100%', label: 'Problem-First Approach' },
-            { number: '∞', label: 'Scalable Solutions' },
-            { number: '24/7', label: 'Support Commitment' },
-          ].map((s, i) => (
-            <div className="stat-card" key={i}>
-              <div className="stat-card__number">{s.number}</div>
-              <div className="stat-card__label">{s.label}</div>
+      <main id="main">
+        <section className="hero">
+          <Mandala />
+          <div className="container hero__layout">
+            <div className="hero__copy">
+              <p className="section__eyebrow">An apps studio</p>
+              <h1>Ikshana makes apps for Indian culture, astrology, languages and learning.</h1>
+              <p className="hero__lead">
+                For Indians worldwide. Daily panchang and kundli, the languages of home, and learning that stays with you.
+              </p>
+              <div className="hero__actions">
+                <a href="#apps" className="btn btn--primary">Explore our apps</a>
+                <a href="#contact" className="btn btn--ghost">Work with us</a>
+              </div>
             </div>
-          ))}
-        </div>
-      </section>
+            <div className="hero__tray">
+              <ul className="hero__icons" aria-hidden="true">
+                {APPS_CATALOG.map((app) => (
+                  <li key={app.id}>
+                    <AppIcon name={app.name} iconUrl={app.iconUrl} eager />
+                  </li>
+                ))}
+              </ul>
+              <p className="hero__tray-caption">
+                {APPS_CATALOG.length} apps — culture, astrology, languages and learning
+              </p>
+            </div>
+          </div>
+        </section>
 
-      {/* SERVICES */}
-      <section className="services section" id="services">
-        <div className="container">
-          <div className="section__header">
-            <div className="section__tag">What We Do</div>
-            <h2 className="section__title">Our Services</h2>
-            <p className="section__sub">We don't just deliver software — we deliver solutions engineered to your real-world context.</p>
-          </div>
-          <div className="services__grid">
-            {[
-              {
-                icon: '◈',
-                title: 'Custom Software Development',
-                desc: 'Tailored applications built from the ground up to address your specific operational challenges.',
-              },
-              {
-                icon: '◎',
-                title: 'Systems Integration',
-                desc: 'Connecting disparate systems and data sources into a unified, seamless technology ecosystem.',
-              },
-              {
-                icon: '◉',
-                title: 'Data & Analytics',
-                desc: 'Transform raw data into actionable insights with intelligent dashboards and reporting tools.',
-              },
-              {
-                icon: '◆',
-                title: 'Process Automation',
-                desc: 'Eliminate repetitive workflows with smart automation that saves time and reduces errors.',
-              },
-              {
-                icon: '◇',
-                title: 'Technical Consulting',
-                desc: 'Strategic guidance on architecture, technology selection, and digital transformation roadmaps.',
-              },
-              {
-                icon: '▣',
-                title: 'Cloud & Infrastructure',
-                desc: 'Scalable, secure cloud deployments designed for reliability and performance at any scale.',
-              },
-            ].map((s, i) => (
-              <div className="service-card" key={i}>
-                <div className="service-card__icon">{s.icon}</div>
-                <h3 className="service-card__title">{s.title}</h3>
-                <p className="service-card__desc">{s.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* WEBSITE & APP PRICING CTA */}
-      <section className="pricing section" id="website-pricing">
-        <div className="container">
-          <div className="section__header">
-            <div className="section__tag">Get Online</div>
-            <h2 className="section__title">Want a Website or App Built?</h2>
-            <p className="section__sub">From a simple landing page to a full mobile app — we design, build, and launch it for you.</p>
-            <div className="pricing__badge-note">👨‍💻 Built and supported by a real, dedicated developer — not an AI generator.</div>
-          </div>
-
-          <h3 className="pricing__group-title">🌐 Website Packages</h3>
-          <div className="pricing__grid">
-            {[
-              {
-                name: 'Starter',
-                price: '$499',
-                note: 'one-time',
-                features: ['Single-page site', 'Mobile responsive', '1 revision round', 'Delivered in ~1 week'],
-                highlight: false,
-              },
-              {
-                name: 'Professional',
-                price: '$1,499',
-                note: 'one-time',
-                features: ['Up to 5 pages', 'Contact form', 'Basic SEO setup', '3 revision rounds'],
-                highlight: true,
-              },
-              {
-                name: 'Business',
-                price: '$2,999+',
-                note: 'starting at',
-                features: ['Custom design', 'CMS / admin panel', 'Unlimited pages', 'Ongoing support'],
-                highlight: false,
-              },
-            ].map((tier, i) => (
-              <div className={`pricing-card${tier.highlight ? ' pricing-card--highlight' : ''}`} key={i}>
-                {tier.highlight && <div className="pricing-card__badge">Most Popular</div>}
-                <h3 className="pricing-card__name">{tier.name}</h3>
-                <div className="pricing-card__price">{tier.price}</div>
-                <div className="pricing-card__note">{tier.note}</div>
-                <ul className="pricing-card__features">
-                  {tier.features.map((f, j) => (
-                    <li key={j}>{f}</li>
-                  ))}
-                </ul>
-                <a href="#contact" className={`btn ${tier.highlight ? 'btn--primary' : 'btn--ghost'} pricing-card__cta`}>Get Started</a>
-              </div>
-            ))}
-          </div>
-
-          <h3 className="pricing__group-title pricing__group-title--app">📱 Mobile App Packages</h3>
-          <div className="pricing__grid">
-            {[
-              {
-                name: 'Starter App',
-                price: '$2,999',
-                note: 'one-time',
-                features: ['Single platform (iOS or Android)', 'Up to 5 screens', 'Basic UI/UX design', '2 revision rounds'],
-                highlight: false,
-              },
-              {
-                name: 'Professional App',
-                price: '$5,999',
-                note: 'one-time',
-                features: ['iOS & Android (cross-platform)', 'Up to 12 screens', 'Backend / API integration', 'App Store & Play Store submission'],
-                highlight: true,
-              },
-              {
-                name: 'Enterprise App',
-                price: '$9,999+',
-                note: 'starting at',
-                features: ['Custom architecture', 'Admin dashboard & analytics', 'Push notifications, payments, auth', 'Ongoing maintenance & support'],
-                highlight: false,
-              },
-            ].map((tier, i) => (
-              <div className={`pricing-card${tier.highlight ? ' pricing-card--highlight' : ''}`} key={i}>
-                {tier.highlight && <div className="pricing-card__badge">Most Popular</div>}
-                <h3 className="pricing-card__name">{tier.name}</h3>
-                <div className="pricing-card__price">{tier.price}</div>
-                <div className="pricing-card__note">{tier.note}</div>
-                <ul className="pricing-card__features">
-                  {tier.features.map((f, j) => (
-                    <li key={j}>{f}</li>
-                  ))}
-                </ul>
-                <a href="#contact" className={`btn ${tier.highlight ? 'btn--primary' : 'btn--ghost'} pricing-card__cta`}>Get Started</a>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* INDUSTRIES */}
-      <section className="industries section" id="industries">
-        <div className="container">
-          <div className="section__header">
-            <div className="section__tag">Where We Work</div>
-            <h2 className="section__title">Industries We Serve</h2>
-            <p className="section__sub">Deep domain expertise means we understand your problems before we write a single line of code.</p>
-          </div>
-          <div className="industries__grid">
-            {[
-              {
-                title: 'Telecommunication',
-                desc: 'Network management, OSS/BSS systems, subscriber analytics, infrastructure optimization, and real-time monitoring solutions for modern telecom operators.',
-                tags: ['Network Ops', 'OSS/BSS', 'Analytics', 'Automation'],
-                accent: '#0ea5e9',
-              },
-              {
-                title: 'Education',
-                desc: 'Learning management platforms, student analytics, adaptive content delivery, and administrative tools for institutions of all sizes.',
-                tags: ['LMS', 'Student Analytics', 'EdTech', 'Administration'],
-                accent: '#f59e0b',
-              },
-            ].map((ind, i) => (
-              <div className="industry-card" key={i} style={{ '--accent': ind.accent }}>
-                <div className="industry-card__accent-bar" />
-                <h3 className="industry-card__title">{ind.title}</h3>
-                <p className="industry-card__desc">{ind.desc}</p>
-                <div className="industry-card__tags">
-                  {ind.tags.map((tag, j) => (
-                    <span className="tag" key={j}>{tag}</span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ABOUT */}
-      <section className="about section" id="about">
-        <div className="container about__inner">
-          <div className="about__text">
-            <div className="section__tag">Who We Are</div>
-            <h2 className="section__title">Built on a simple idea</h2>
-            <p>
-              Ikshana — meaning <em>"to see"</em> in Sanskrit — reflects our philosophy.
-              We look deeply at the problems our clients face before proposing any solution.
+        <section className="apps section" id="apps" aria-labelledby="apps-title">
+          <div className="container">
+            <SectionHeading
+              id="apps-title"
+              eyebrow="The collection"
+              title="Explore our apps"
+              sub="Icon, name and where to get it. Filter by the kind of thing you came for."
+            />
+            <div className="filters" role="toolbar" aria-label="Filter apps">
+              {APP_FILTERS.map((label) => (
+                <button
+                  key={label}
+                  type="button"
+                  className={`chip${appFilter === label ? ' is-active' : ''}`}
+                  aria-pressed={appFilter === label}
+                  onClick={() => setAppFilter(label)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className="apps__count" aria-live="polite">
+              Showing {visibleApps.length} of {APPS_CATALOG.length}
             </p>
-            <p>
-              Too many technology companies sell products. We sell outcomes. Our team works
-              alongside yours to understand the root cause, design the right solution, and
-              deliver it with precision.
-            </p>
-            <div className="about__values">
-              {['Problem-first thinking', 'Domain expertise', 'Transparent delivery', 'Long-term partnership'].map((v, i) => (
-                <div className="about__value" key={i}>
-                  <span className="about__value-dot" />
-                  {v}
-                </div>
+            <div className="apps__grid">
+              {visibleApps.map((app) => (
+                <article className="app-card" id={`app-${app.id}`} key={app.id}>
+                  <AppIcon name={app.name} iconUrl={app.iconUrl} />
+                  <h3 className="app-card__name">{app.name}</h3>
+                  <p className="app-card__tagline">{app.tagline}</p>
+                  <StoreLinks app={app} />
+                </article>
               ))}
             </div>
           </div>
-          <div className="about__visual">
-            <div className="about__card">
-              <div className="about__card-line">"We don't just ask what you need built — we ask why it needs to exist."</div>
-              <div className="about__card-attr">— Ikshana Solutions</div>
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      {/* APPS */}
-      <section className="apps section" id="apps">
-        <div className="container">
-          <div className="section__header">
-            <div className="section__tag">Our Apps</div>
-            <h2 className="section__title">Mobile Apps We've Built</h2>
-            <p className="section__sub">Consumer apps designed and shipped by Ikshana Solutions, blending education with intelligent, easy-to-use design.</p>
-          </div>
-          <div className="apps__grid">
-            {APPS_CATALOG.map((app) => (
-              <div className="app-card" key={app.id}>
-                <AppIcon name={app.name} iconUrl={app.iconUrl} />
-                <h3 className="app-card__name">{app.name}</h3>
-                <div className="app-card__tagline">{app.tagline}</div>
-                <p className="app-card__desc">{app.desc}</p>
-                <div className="app-card__tags">
-                  {(app.tags || []).map((t, j) => <span className="tag" key={j}>{t}</span>)}
-                </div>
-                <div className="app-card__platforms">
-                  {app.appStoreLink && (
-                    <a href={app.appStoreLink} target="_blank" rel="noopener noreferrer" className="app-platform-badge app-platform-badge--live">
-                      Download on App Store
-                    </a>
-                  )}
-                  {app.playStoreLink && (
-                    <a href={app.playStoreLink} target="_blank" rel="noopener noreferrer" className="app-platform-badge app-platform-badge--live">
-                      Download on Google Play
-                    </a>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* PRODUCTS */}
-      <section className="products section" id="products">
-        <div className="container">
-          <div className="section__header">
-            <div className="section__tag">Our Products</div>
-            <h2 className="section__title">Products We've Built</h2>
-            <p className="section__sub">Hardware and software products designed and delivered by Ikshana Solutions.</p>
-          </div>
-          <div className="apps__grid">
-            {products.map((product) => (
-              <div className="app-card" key={product.id}>
-                <div className="app-card__icon">{product.icon}</div>
-                <h3 className="app-card__name">{product.name}</h3>
-                <div className="app-card__tagline">{product.tagline}</div>
-                <p className="app-card__desc">{product.desc}</p>
-                <div className="app-card__tags">
-                  {product.tags.map((t, j) => <span className="tag" key={j}>{t}</span>)}
-                </div>
-                <div className="app-card__platforms">
-                  <a href={product.ctaLink || '#contact'} className="app-platform-badge app-platform-badge--live">
-                    {product.ctaText || 'Get Started'}
-                  </a>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FOUNDER */}
-      <section className="founder section" id="founder">
-        <div className="container">
-          <div className="section__header">
-            <div className="section__tag">Leadership</div>
-            <h2 className="section__title">Meet the Founder</h2>
-          </div>
-          <div className="founder__inner">
-            <div className="founder__photo-wrap">
-              <div className="founder__photo-ring">
-                <img src="/neetu.jpg" alt="Neetu Singh" className="founder__photo-img" />
-              </div>
-              <div className="founder__credentials">
-                <div className="founder__credential">
-                  <span className="founder__credential-icon">◈</span>
-                  <span>Innovation Leader</span>
-                </div>
-
-                <div className="founder__credential">
-                  <span className="founder__credential-icon">◈</span>
-                  <span>New York, New York</span>
-                </div>
+        {visibleProducts.length > 0 && (
+          <section className="products section" id="products" aria-labelledby="products-title">
+            <div className="container">
+              <SectionHeading
+                id="products-title"
+                eyebrow="Beyond the phone"
+                title="Products"
+                sub="Hardware and software we have shipped, in the same studio."
+              />
+              <div className="products__grid">
+                {visibleProducts.map((product) => {
+                  const link = product.ctaLink || '#contact';
+                  const external = /^https?:/i.test(link);
+                  const tags = asTags(product.tags);
+                  return (
+                    <article className="product-card" key={product.id}>
+                      {isImageIcon(product.icon) ? (
+                        <AppIcon name={product.name} iconUrl={product.icon} />
+                      ) : (
+                        <span className="app-icon app-icon--emoji" aria-hidden="true">
+                          {product.icon || appInitials(product.name)}
+                        </span>
+                      )}
+                      <div className="product-card__body">
+                        <h3 className="app-card__name">{product.name}</h3>
+                        <p className="app-card__tagline">{product.tagline}</p>
+                        <p className="product-card__desc">{product.desc}</p>
+                        {tags.length > 0 && (
+                          <ul className="tag-row">
+                            {tags.map((tag) => <li key={tag}>{tag}</li>)}
+                          </ul>
+                        )}
+                        <a
+                          href={link}
+                          className="btn btn--primary product-card__cta"
+                          {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                        >
+                          {product.ctaText || 'Get started'}
+                        </a>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             </div>
-            <div className="founder__content">
-              <h3 className="founder__name">Neetu Singh</h3>
-              <div className="founder__title-badge">Founder & CEO</div>
-              <p className="founder__bio">
-                Neetu Singh is a technology innovator, strategist, and natural connector of people — driven by a lifelong belief that the most complex problems yield to the right combination of clarity, creativity, and human collaboration. With expertise spanning clinical research, telecommunications, and education, she has spent her career transforming operational challenges into opportunities for meaningful, lasting change.
+          </section>
+        )}
+
+        <section className="services section" id="services" aria-labelledby="services-title">
+          <div className="container">
+            <SectionHeading
+              id="services-title"
+              eyebrow="Client work"
+              title="Services"
+              sub="The same studio also designs and builds software for other people."
+            />
+            <div className="services__grid">
+              {SERVICES.map((service) => (
+                <article className="service-card" key={service.title}>
+                  <span className="service-card__mark" aria-hidden="true" />
+                  <h3>{service.title}</h3>
+                  <p>{service.desc}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="pricing section" id="pricing" aria-labelledby="pricing-title">
+          <div className="container">
+            <div id="website-pricing" />
+            <SectionHeading
+              id="pricing-title"
+              eyebrow="Build something"
+              title="Websites and apps"
+              sub="From a single page to a mobile app. Designed, built and looked after by a person, not a generator."
+            />
+            <h3 className="pricing__group">Websites</h3>
+            <div className="pricing__grid">
+              {WEBSITE_TIERS.map((tier) => <PricingCard tier={tier} key={tier.name} />)}
+            </div>
+            <h3 className="pricing__group pricing__group--app">Mobile apps</h3>
+            <div className="pricing__grid">
+              {APP_TIERS.map((tier) => <PricingCard tier={tier} key={tier.name} />)}
+            </div>
+          </div>
+        </section>
+
+        <section className="about section" id="about" aria-labelledby="about-title">
+          <div className="container about__layout">
+            <div className="about__copy">
+              <p className="section__eyebrow">About</p>
+              <h2 className="section__title" id="about-title">Ikshana means to see</h2>
+              <Rule />
+              <p>
+                Ikshana — <span lang="hi">ईक्षण</span> — is Sanskrit for “to see.” We build apps that help Indians see the day clearly: the calendar and the vrat, the kundli, the language spoken at home, and the lesson in front of a child.
               </p>
-              <p className="founder__bio">
-                What sets Neetu apart is her rare ability to speak the language of both technology and people. She builds trust quickly, galvanizes diverse teams, and brings out the best in everyone she works with. It is this combination of innovative thinking and genuine warmth that led her to found Ikshana Solutions — a company built on the conviction that great technology must be rooted in deep human understanding.
+              <p>
+                When you need something of your own, we look at the real problem before we propose a build. Websites, mobile apps and small systems, delivered by someone you can write to.
               </p>
-              <div className="founder__personal">
-                <div className="founder__personal-label">Beyond the boardroom</div>
-                <div className="founder__hobbies">
-                  <span className="founder__hobby">🏃 Marathon Runner</span>
-                  <span className="founder__hobby">🥾 Hiker</span>
-                  <span className="founder__hobby">🍳 Culinary Enthusiast</span>
-                </div>
-              </div>
-              <a
-                href="https://www.linkedin.com/in/neetu-singh-94065214/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn--ghost founder__linkedin"
-              >
-                Connect on LinkedIn
-              </a>
+              <blockquote className="pullquote">
+                <p>We don’t just ask what you need built — we ask why it needs to exist.</p>
+                <footer>— Ikshana Solutions</footer>
+              </blockquote>
+            </div>
+            <div className="focus" id="industries">
+              <h3 className="focus__title">Where the work lives</h3>
+              <ul className="focus__grid">
+                {FOCUS_AREAS.map((area) => (
+                  <li key={area.title}>
+                    <h4>{area.title}</h4>
+                    <p>{area.desc}</p>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* CONTACT */}
-      <section className="contact section" id="contact">
-        <div className="container contact__inner">
-          <div className="section__header">
-            <div className="section__tag">Get Started</div>
-            <h2 className="section__title">Let's solve it together</h2>
-            <p className="section__sub">Tell us about your challenge. We'll respond within 24 hours.</p>
-            <p className="section__sub" style={{marginTop: '0.5rem'}}>Or email us directly at <a href="mailto:ikshanasolution123@gmail.com" style={{color: 'var(--blue-light)'}}>ikshanasolution123@gmail.com</a></p>
+        <section className="founder section" id="founder" aria-labelledby="founder-title">
+          <div className="container">
+            <SectionHeading id="founder-title" eyebrow="Founder" title="Neetu Singh" />
+            <div className="founder__layout">
+              <div className="founder__photo-wrap">
+                <img
+                  src="/neetu.jpg"
+                  alt="Neetu Singh"
+                  className="founder__photo"
+                  width="1024"
+                  height="742"
+                />
+                <ul className="founder__facts">
+                  <li>Founder and CEO</li>
+                  <li>New York, New York</li>
+                </ul>
+              </div>
+              <div className="founder__bio">
+                <p>
+                  Neetu Singh is a technology innovator, strategist, and natural connector of people — driven by a lifelong belief that the most complex problems yield to the right combination of clarity, creativity, and human collaboration. With expertise spanning clinical research, telecommunications, and education, she has spent her career transforming operational challenges into opportunities for meaningful, lasting change.
+                </p>
+                <p>
+                  What sets Neetu apart is her rare ability to speak the language of both technology and people. She builds trust quickly, galvanizes diverse teams, and brings out the best in everyone she works with. It is this combination of innovative thinking and genuine warmth that led her to found Ikshana Solutions — a company built on the conviction that great technology must be rooted in deep human understanding.
+                </p>
+                <p className="founder__aside">Beyond the boardroom</p>
+                <ul className="founder__hobbies">
+                  <li>Marathon runner</li>
+                  <li>Hiker</li>
+                  <li>Culinary enthusiast</li>
+                </ul>
+                <a
+                  href="https://www.linkedin.com/in/neetu-singh-94065214/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn--ghost"
+                >
+                  Connect on LinkedIn
+                </a>
+              </div>
+            </div>
           </div>
-          <div className="contact__form-wrap">
-            <div className="contact__form">
+        </section>
+
+        <section className="contact section" id="contact" aria-labelledby="contact-title">
+          <div className="container contact__layout">
+            <div className="contact__intro">
+              <p className="section__eyebrow">Contact</p>
+              <h2 className="section__title" id="contact-title">Work with us</h2>
+              <Rule />
+              <p>Tell us about the app, the site, or the problem. We reply within 24 hours.</p>
+              <p>
+                Or write directly to{' '}
+                <a href="mailto:ikshanasolution123@gmail.com">ikshanasolution123@gmail.com</a>
+              </p>
+            </div>
+            <form
+              className="contact__form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                handleSubmit();
+              }}
+            >
               <div className="form-row">
                 <div className="form-group">
-                  <label>Your Name</label>
-                  <input type="text" placeholder="Jane Smith" value={formData.from_name} onChange={e => setFormData({...formData, from_name: e.target.value})} />
+                  <label htmlFor="from_name">Your name</label>
+                  <input
+                    id="from_name"
+                    name="from_name"
+                    type="text"
+                    autoComplete="name"
+                    placeholder="Your name"
+                    value={formData.from_name}
+                    onChange={(event) => setFormData({ ...formData, from_name: event.target.value })}
+                    required
+                  />
                 </div>
                 <div className="form-group">
-                  <label>Email Address</label>
-                  <input type="email" placeholder="jane@company.com" value={formData.from_email} onChange={e => setFormData({...formData, from_email: e.target.value})} />
+                  <label htmlFor="from_email">Email</label>
+                  <input
+                    id="from_email"
+                    name="from_email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                    value={formData.from_email}
+                    onChange={(event) => setFormData({ ...formData, from_email: event.target.value })}
+                    required
+                  />
                 </div>
               </div>
               <div className="form-group">
-                <label>Industry</label>
-                <select value={formData.industry} onChange={e => setFormData({...formData, industry: e.target.value})}>
-                  <option>Select your industry</option>
-                  <option>Telecommunication</option>
+                <label htmlFor="industry">What is this about?</label>
+                <select
+                  id="industry"
+                  name="industry"
+                  value={formData.industry}
+                  onChange={(event) => setFormData({ ...formData, industry: event.target.value })}
+                >
+                  <option value="">Choose a topic</option>
+                  <option>Culture and spirituality</option>
+                  <option>Astrology</option>
+                  <option>Language learning</option>
                   <option>Education</option>
-                  <option>Other</option>
+                  <option>Utilities</option>
+                  <option>A website or app</option>
+                  <option>Something else</option>
                 </select>
               </div>
               <div className="form-group">
-                <label>Describe your problem</label>
-                <textarea rows="5" placeholder="Tell us what challenge you're facing..." value={formData.message} onChange={e => setFormData({...formData, message: e.target.value})} />
+                <label htmlFor="message">Message</label>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows="5"
+                  placeholder="What would you like to see built?"
+                  value={formData.message}
+                  onChange={(event) => setFormData({ ...formData, message: event.target.value })}
+                  required
+                />
               </div>
-              <button className="btn btn--primary btn--full" onClick={handleSubmit} disabled={formStatus === 'sending'}>
-                {formStatus === 'sending' ? 'Sending...' : formStatus === 'sent' ? '✅ Message Sent!' : formStatus === 'error' ? 'Error - Try Again' : 'Send Message'}
+              <button className="btn btn--primary btn--full" type="submit" disabled={formStatus === 'sending'}>
+                {formStatus === 'sending' ? 'Sending…' : formStatus === 'sent' ? 'Message sent' : 'Send message'}
               </button>
-            </div>
+              <p className="form-status" role="status">
+                {formStatus === 'sent' ? 'Message sent. We will reply within 24 hours.' : ''}
+                {formStatus === 'error' ? 'Something went wrong. Please try again, or email us directly.' : ''}
+              </p>
+            </form>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      {/* FOOTER */}
       <footer className="footer">
-        <div className="container footer__inner">
+        <div className="container footer__grid">
           <div className="footer__brand">
-            <div className="nav__logo">
-              <span className="logo-mark">I</span>
-              <span className="logo-text">kshana</span>
-            </div>
-            <p>See the problem. Solve it right.</p>
+            <Wordmark />
+            <p>Apps for Indian culture, astrology, languages and learning.</p>
           </div>
-          <div className="footer__links">
-            <a href="#services">Services</a>
-            <a href="#website-pricing">Pricing</a>
-            <a href="#industries">Industries</a>
-            <a href="#about">About</a>
+          <nav className="footer__col" aria-label="On this page">
+            <p className="footer__label">On this page</p>
+            <a href="#apps">Apps</a>
+            <a href="#products">Products</a>
             <a href="#contact">Contact</a>
             <a href="mailto:ikshanasolution123@gmail.com">ikshanasolution123@gmail.com</a>
-          </div>
+          </nav>
+          <nav className="footer__col" aria-label="Privacy policies">
+            <p className="footer__label">Privacy</p>
+            {PRIVACY_PAGES.map((page) => (
+              <a key={page.href} href={page.href}>{page.label}</a>
+            ))}
+          </nav>
         </div>
         <div className="footer__bottom">
-          <p>© 2026 Ikshana Solutions. All rights reserved. <button className="admin-trigger" onClick={openAdmin} title="Admin">⚙</button></p>
+          <p>© {new Date().getFullYear()} Ikshana Solutions. All rights reserved.</p>
+          <button type="button" className="admin-trigger" onClick={openAdmin} aria-label="Admin">
+            <GearIcon />
+          </button>
         </div>
       </footer>
 
-      {/* ADMIN LOGIN MODAL */}
       {showAdminLogin && (
         <div className="modal-overlay" onClick={() => setShowAdminLogin(false)}>
-          <div className="modal-card" onClick={e => e.stopPropagation()}>
-            <h3 className="modal-card__title">Admin Login</h3>
-            <div className="form-group">
-              <label>Email</label>
-              <input
-                type="email"
-                autoFocus
-                value={adminEmailInput}
-                onChange={e => setAdminEmailInput(e.target.value)}
-                placeholder="you@example.com"
-              />
-            </div>
-            <div className="form-group">
-              <label>Password</label>
-              <input
-                type="password"
-                value={adminPasswordInput}
-                onChange={e => setAdminPasswordInput(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && handleAdminLogin()}
-                placeholder="Enter admin password"
-              />
-            </div>
-            {adminError && <p className="admin-error">{adminError}</p>}
-            <div className="modal-card__actions">
-              <button className="btn btn--ghost" onClick={() => { setShowAdminLogin(false); setAdminEmailInput(''); setAdminPasswordInput(''); setAdminError(''); }}>Cancel</button>
-              <button className="btn btn--primary" onClick={handleAdminLogin}>Login</button>
-            </div>
+          <div
+            className="modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-login-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h3 className="modal-card__title" id="admin-login-title">Admin login</h3>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                handleAdminLogin();
+              }}
+            >
+              <div className="form-group">
+                <label htmlFor="admin-email">Email</label>
+                <input
+                  id="admin-email"
+                  type="email"
+                  autoFocus
+                  autoComplete="username"
+                  value={adminEmailInput}
+                  onChange={(event) => setAdminEmailInput(event.target.value)}
+                  placeholder="you@example.com"
+                  aria-invalid={adminError ? 'true' : undefined}
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="admin-password">Password</label>
+                <input
+                  id="admin-password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={adminPasswordInput}
+                  onChange={(event) => setAdminPasswordInput(event.target.value)}
+                  placeholder="Password"
+                  aria-invalid={adminError ? 'true' : undefined}
+                />
+              </div>
+              {adminError && <p className="admin-error" role="alert">{adminError}</p>}
+              <div className="modal-card__actions">
+                <button
+                  type="button"
+                  className="btn btn--ghost"
+                  onClick={() => {
+                    setShowAdminLogin(false);
+                    setAdminEmailInput('');
+                    setAdminPasswordInput('');
+                    setAdminError('');
+                  }}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn--primary">Log in</button>
+              </div>
+            </form>
           </div>
         </div>
       )}
 
-      {/* ADMIN PANEL MODAL */}
       {showAdminPanel && (
         <div className="modal-overlay" onClick={() => setShowAdminPanel(false)}>
-          <div className="modal-card modal-card--wide" onClick={e => e.stopPropagation()}>
+          <div
+            className="modal-card modal-card--wide"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-panel-title"
+            onClick={(event) => event.stopPropagation()}
+          >
             <div className="modal-card__header">
-              <h3 className="modal-card__title">Manage Products</h3>
-              <button className="modal-close" onClick={() => setShowAdminPanel(false)}>✕</button>
+              <h3 className="modal-card__title" id="admin-panel-title">Manage products</h3>
+              <button type="button" className="modal-close" onClick={() => setShowAdminPanel(false)} aria-label="Close admin panel">
+                <span aria-hidden="true">×</span>
+              </button>
             </div>
-            <div className="admin-apps-list">
-              <h4 className="admin-section-label">Apps</h4>
-              <p className="admin-note">
-                The public Apps section is now served from the static catalog in <code>src/appsData.js</code>, not from Firestore.
-                Changes here would not appear on the website, so app editing has been removed from this panel. To add or update an app, edit that file and deploy.
+            <div className="admin-note">
+              <h4>Apps</h4>
+              <p>
+                The public apps section is served from the catalog in <code>src/appsData.js</code>, not from Firestore.
+                Edit that file and deploy to add or change an app.
               </p>
             </div>
-
-            <div className="admin-apps-list admin-apps-list--products">
-              <h4 className="admin-section-label">Products</h4>
+            <div className="admin-products">
+              <h4>Products</h4>
               {products.map((product) => (
-                <div className="admin-app-row" key={product.id}>
+                <div className="admin-product" key={product.id}>
                   <div className="form-row">
                     <div className="form-group">
-                      <label>Icon (emoji)</label>
-                      <input type="text" value={product.icon} onChange={e => updateProduct(product.id, 'icon', e.target.value)} />
+                      <label htmlFor={`icon-${product.id}`}>Icon</label>
+                      <input
+                        id={`icon-${product.id}`}
+                        type="text"
+                        value={product.icon}
+                        onChange={(event) => updateProduct(product.id, 'icon', event.target.value)}
+                      />
                     </div>
                     <div className="form-group">
-                      <label>Product Name</label>
-                      <input type="text" value={product.name} onChange={e => updateProduct(product.id, 'name', e.target.value)} />
+                      <label htmlFor={`name-${product.id}`}>Product name</label>
+                      <input
+                        id={`name-${product.id}`}
+                        type="text"
+                        value={product.name}
+                        onChange={(event) => updateProduct(product.id, 'name', event.target.value)}
+                      />
                     </div>
                   </div>
                   <div className="form-group">
-                    <label>Tagline</label>
-                    <input type="text" value={product.tagline} onChange={e => updateProduct(product.id, 'tagline', e.target.value)} />
+                    <label htmlFor={`tagline-${product.id}`}>Tagline</label>
+                    <input
+                      id={`tagline-${product.id}`}
+                      type="text"
+                      value={product.tagline}
+                      onChange={(event) => updateProduct(product.id, 'tagline', event.target.value)}
+                    />
                   </div>
                   <div className="form-group">
-                    <label>Description</label>
-                    <textarea rows="3" value={product.desc} onChange={e => updateProduct(product.id, 'desc', e.target.value)} />
+                    <label htmlFor={`desc-${product.id}`}>Description</label>
+                    <textarea
+                      id={`desc-${product.id}`}
+                      rows="3"
+                      value={product.desc}
+                      onChange={(event) => updateProduct(product.id, 'desc', event.target.value)}
+                    />
                   </div>
                   <div className="form-group">
-                    <label>Feature Tags (comma-separated)</label>
-                    <input type="text" value={product.tags.join(', ')} onChange={e => updateProductTags(product.id, e.target.value)} />
+                    <label htmlFor={`tags-${product.id}`}>Feature tags, comma-separated</label>
+                    <input
+                      id={`tags-${product.id}`}
+                      type="text"
+                      value={asTags(product.tags).join(', ')}
+                      onChange={(event) => updateProductTags(product.id, event.target.value)}
+                    />
                   </div>
                   <div className="form-row">
                     <div className="form-group">
-                      <label>Button Text</label>
-                      <input type="text" value={product.ctaText} onChange={e => updateProduct(product.id, 'ctaText', e.target.value)} placeholder="Get Started" />
+                      <label htmlFor={`cta-${product.id}`}>Button text</label>
+                      <input
+                        id={`cta-${product.id}`}
+                        type="text"
+                        value={product.ctaText}
+                        onChange={(event) => updateProduct(product.id, 'ctaText', event.target.value)}
+                        placeholder="Get started"
+                      />
                     </div>
                     <div className="form-group">
-                      <label>Button Link</label>
-                      <input type="text" value={product.ctaLink} onChange={e => updateProduct(product.id, 'ctaLink', e.target.value)} placeholder="#contact or https://..." />
+                      <label htmlFor={`link-${product.id}`}>Button link</label>
+                      <input
+                        id={`link-${product.id}`}
+                        type="text"
+                        value={product.ctaLink}
+                        onChange={(event) => updateProduct(product.id, 'ctaLink', event.target.value)}
+                        placeholder="#contact or https://"
+                      />
                     </div>
                   </div>
-                  <button className="btn btn--ghost admin-app-row__delete" onClick={() => removeProduct(product.id)}>Delete This Product</button>
+                  <button type="button" className="btn btn--ghost admin-product__delete" onClick={() => removeProduct(product.id)}>
+                    Delete this product
+                  </button>
                 </div>
               ))}
-              <button className="btn btn--ghost" onClick={addNewProduct}>+ Add New Product</button>
+              <button type="button" className="btn btn--ghost" onClick={addNewProduct}>Add a product</button>
             </div>
-
             <div className="modal-card__actions">
-              <button className="btn btn--ghost" onClick={handleAdminLogout}>Log Out</button>
-              <button className="btn btn--primary" onClick={() => setShowAdminPanel(false)}>Done</button>
+              <button type="button" className="btn btn--ghost" onClick={handleAdminLogout}>Log out</button>
+              <button type="button" className="btn btn--primary" onClick={() => setShowAdminPanel(false)}>Done</button>
             </div>
           </div>
         </div>
