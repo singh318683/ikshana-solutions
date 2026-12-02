@@ -3,19 +3,41 @@ import './App.css';
 import { auth, db } from './firebase';
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
 import { collection, onSnapshot, doc, setDoc, updateDoc, deleteDoc, addDoc, getDocs } from 'firebase/firestore';
+import { APPS_CATALOG } from './appsData';
 
-const DEFAULT_APPS = [
-  {
-    id: 'vedic-math',
-    icon: '🕉️',
-    name: 'Vedic Math: Learn & Quiz',
-    tagline: 'Ancient math, modern speed',
-    desc: 'Learn all 16 Vedic Math sutras with step-by-step visualizations, then put them to the test with quizzes, XP, and badges — a fun way to build lightning-fast mental math skills.',
-    tags: ['16 Sutras', 'Interactive Quizzes', 'XP & Badges'],
-    appStoreLink: 'https://apps.apple.com/us/app/vedic-math-learn-quiz/id6783467135',
-    playStoreLink: '',
-  },
-];
+function appInitials(name) {
+  const parts = (name || '')
+    .replace(/[/:]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w && !['a', 'an', 'the', 'and', '&'].includes(w.toLowerCase()));
+  if (!parts.length) return '•';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
+function AppIcon({ name, iconUrl }) {
+  const [failed, setFailed] = useState(false);
+  if (!iconUrl || failed) {
+    return (
+      <div className="app-card__icon app-card__icon--fallback" aria-hidden="true">
+        {appInitials(name)}
+      </div>
+    );
+  }
+  return (
+    <div className="app-card__icon app-card__icon--image">
+      <img
+        src={iconUrl}
+        alt={`${name} app icon`}
+        width="64"
+        height="64"
+        loading="lazy"
+        decoding="async"
+        onError={() => setFailed(true)}
+      />
+    </div>
+  );
+}
 
 const DEFAULT_PRODUCTS = [
   {
@@ -36,7 +58,6 @@ function App() {
   const [formData, setFormData] = useState({ from_name: '', from_email: '', industry: '', message: '' });
   const [formStatus, setFormStatus] = useState('idle');
 
-  const [apps, setApps] = useState(DEFAULT_APPS);
   const [products, setProducts] = useState(DEFAULT_PRODUCTS);
 
   const [showAdminLogin, setShowAdminLogin] = useState(false);
@@ -46,20 +67,16 @@ function App() {
   const [adminError, setAdminError] = useState('');
   const [showAdminPanel, setShowAdminPanel] = useState(false);
 
-  // Live sync apps & products from Firestore. Falls back to the
-  // hardcoded defaults above until the collections are seeded.
+  // The public Apps section is rendered from the static catalog in
+  // appsData.js, not from Firestore, so stale Firestore app docs no
+  // longer affect the live site. Products still sync live from Firestore.
   useEffect(() => {
-    const unsubApps = onSnapshot(collection(db, 'apps'), (snap) => {
-      if (!snap.empty) {
-        setApps(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-      }
-    });
     const unsubProducts = onSnapshot(collection(db, 'products'), (snap) => {
       if (!snap.empty) {
         setProducts(snap.docs.map(d => ({ id: d.id, ...d.data() })));
       }
     });
-    return () => { unsubApps(); unsubProducts(); };
+    return () => { unsubProducts(); };
   }, []);
 
   // Track Firebase Auth state so admin controls only show when logged in.
@@ -68,16 +85,10 @@ function App() {
     return () => unsub();
   }, []);
 
-  // One-time seed: if the Firestore collections are empty (first run
-  // after connecting Firebase), populate them from the current defaults.
+  // One-time seed: if the products collection is empty (first run
+  // after connecting Firebase), populate it from the current defaults.
+  // Apps are no longer stored in or seeded to Firestore.
   const seedFirestoreIfEmpty = async () => {
-    const appsSnap = await getDocs(collection(db, 'apps'));
-    if (appsSnap.empty) {
-      for (const a of DEFAULT_APPS) {
-        const { id, ...rest } = a;
-        await setDoc(doc(db, 'apps', id), rest);
-      }
-    }
     const productsSnap = await getDocs(collection(db, 'products'));
     if (productsSnap.empty) {
       for (const p of DEFAULT_PRODUCTS) {
@@ -111,33 +122,6 @@ function App() {
       setShowAdminPanel(true);
     } else {
       setShowAdminLogin(true);
-    }
-  };
-
-  const addNewApp = async () => {
-    await addDoc(collection(db, 'apps'), {
-      icon: '📱',
-      name: 'New App',
-      tagline: '',
-      desc: '',
-      tags: [],
-      appStoreLink: '',
-      playStoreLink: '',
-    });
-  };
-
-  const updateApp = async (id, field, value) => {
-    await updateDoc(doc(db, 'apps', id), { [field]: value });
-  };
-
-  const updateAppTags = (id, value) => {
-    const tags = value.split(',').map(t => t.trim()).filter(Boolean);
-    updateApp(id, 'tags', tags);
-  };
-
-  const removeApp = async (id) => {
-    if (window.confirm('Remove this app from the site?')) {
-      await deleteDoc(doc(db, 'apps', id));
     }
   };
 
@@ -503,29 +487,25 @@ function App() {
             <p className="section__sub">Consumer apps designed and shipped by Ikshana Solutions, blending education with intelligent, easy-to-use design.</p>
           </div>
           <div className="apps__grid">
-            {apps.map((app) => (
+            {APPS_CATALOG.map((app) => (
               <div className="app-card" key={app.id}>
-                <div className="app-card__icon">{app.icon}</div>
+                <AppIcon name={app.name} iconUrl={app.iconUrl} />
                 <h3 className="app-card__name">{app.name}</h3>
                 <div className="app-card__tagline">{app.tagline}</div>
                 <p className="app-card__desc">{app.desc}</p>
                 <div className="app-card__tags">
-                  {app.tags.map((t, j) => <span className="tag" key={j}>{t}</span>)}
+                  {(app.tags || []).map((t, j) => <span className="tag" key={j}>{t}</span>)}
                 </div>
                 <div className="app-card__platforms">
-                  {app.appStoreLink ? (
+                  {app.appStoreLink && (
                     <a href={app.appStoreLink} target="_blank" rel="noopener noreferrer" className="app-platform-badge app-platform-badge--live">
                       Download on App Store
                     </a>
-                  ) : (
-                    <span className="app-platform-badge app-platform-badge--soon">App Store — Coming Soon</span>
                   )}
-                  {app.playStoreLink ? (
+                  {app.playStoreLink && (
                     <a href={app.playStoreLink} target="_blank" rel="noopener noreferrer" className="app-platform-badge app-platform-badge--live">
                       Download on Google Play
                     </a>
-                  ) : (
-                    <span className="app-platform-badge app-platform-badge--soon">Google Play — Coming Soon</span>
                   )}
                 </div>
               </div>
@@ -722,49 +702,15 @@ function App() {
         <div className="modal-overlay" onClick={() => setShowAdminPanel(false)}>
           <div className="modal-card modal-card--wide" onClick={e => e.stopPropagation()}>
             <div className="modal-card__header">
-              <h3 className="modal-card__title">Manage Apps & Products</h3>
+              <h3 className="modal-card__title">Manage Products</h3>
               <button className="modal-close" onClick={() => setShowAdminPanel(false)}>✕</button>
             </div>
             <div className="admin-apps-list">
               <h4 className="admin-section-label">Apps</h4>
-              {apps.map((app) => (
-                <div className="admin-app-row" key={app.id}>
-                  <div className="form-row">
-                    <div className="form-group">
-                      <label>Icon (emoji)</label>
-                      <input type="text" value={app.icon} onChange={e => updateApp(app.id, 'icon', e.target.value)} />
-                    </div>
-                    <div className="form-group">
-                      <label>App Name</label>
-                      <input type="text" value={app.name} onChange={e => updateApp(app.id, 'name', e.target.value)} />
-                    </div>
-                  </div>
-                  <div className="form-group">
-                    <label>Tagline</label>
-                    <input type="text" value={app.tagline} onChange={e => updateApp(app.id, 'tagline', e.target.value)} />
-                  </div>
-                  <div className="form-group">
-                    <label>Description</label>
-                    <textarea rows="3" value={app.desc} onChange={e => updateApp(app.id, 'desc', e.target.value)} />
-                  </div>
-                  <div className="form-group">
-                    <label>Feature Tags (comma-separated)</label>
-                    <input type="text" value={app.tags.join(', ')} onChange={e => updateAppTags(app.id, e.target.value)} />
-                  </div>
-                  <div className="form-row">
-                    <div className="form-group">
-                      <label>App Store Link (blank = Coming Soon)</label>
-                      <input type="text" value={app.appStoreLink} onChange={e => updateApp(app.id, 'appStoreLink', e.target.value)} placeholder="https://apps.apple.com/..." />
-                    </div>
-                    <div className="form-group">
-                      <label>Google Play Link (blank = Coming Soon)</label>
-                      <input type="text" value={app.playStoreLink} onChange={e => updateApp(app.id, 'playStoreLink', e.target.value)} placeholder="https://play.google.com/..." />
-                    </div>
-                  </div>
-                  <button className="btn btn--ghost admin-app-row__delete" onClick={() => removeApp(app.id)}>Delete This App</button>
-                </div>
-              ))}
-              <button className="btn btn--ghost" onClick={addNewApp}>+ Add New App</button>
+              <p className="admin-note">
+                The public Apps section is now served from the static catalog in <code>src/appsData.js</code>, not from Firestore.
+                Changes here would not appear on the website, so app editing has been removed from this panel. To add or update an app, edit that file and deploy.
+              </p>
             </div>
 
             <div className="admin-apps-list admin-apps-list--products">
