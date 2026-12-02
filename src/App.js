@@ -32,30 +32,45 @@ const PRIVACY_PAGES = [
   { href: '/privacy-parking-radar.html', label: 'Parking Radar privacy' },
 ];
 
-const SERVICES = [
+const PILLARS = [
   {
-    title: 'Custom software',
-    desc: 'Applications shaped around the way your work actually runs.',
+    id: 'our-apps',
+    title: 'Our apps',
+    desc: 'Consumer apps we design, build and publish ourselves.',
+    points: [
+      'Culture, astrology, languages and learning',
+      'Live on the App Store and Google Play',
+      'The same people who take on client work',
+      'Fourteen shipped, and we keep building',
+    ],
+    href: '#apps',
+    link: 'Our apps',
   },
   {
-    title: 'Systems integration',
-    desc: 'The messy middle, joined up so data and tools finally agree.',
+    id: 'development',
+    title: 'App and web development',
+    desc: 'Websites and mobile apps for businesses that need something built.',
+    points: [
+      'Custom software shaped around the work',
+      'Sites and apps, from one page to a full product',
+      'Integration, data and process automation',
+      'Cloud and infrastructure you can keep',
+    ],
+    href: '#services',
+    link: 'See development',
   },
   {
-    title: 'Data and analytics',
-    desc: 'Dashboards and reports that answer a question, not just display numbers.',
-  },
-  {
-    title: 'Process automation',
-    desc: 'The repetitive steps, handed to software so people can do the judgment.',
-  },
-  {
-    title: 'Technical consulting',
-    desc: 'A clear recommendation on architecture, tools and what not to build.',
-  },
-  {
-    title: 'Cloud and infrastructure',
-    desc: 'Hosting that stays up, stays understandable, and can grow.',
+    id: 'consulting',
+    title: 'Consulting and staffing',
+    desc: 'Advice when you need a direction, and developers when you need more hands.',
+    points: [
+      'Software consulting and technical advisory',
+      'Architecture, tools and what not to build',
+      'Dedicated or contract developers',
+      'Staff augmentation for a team that is short',
+    ],
+    href: '#contact',
+    link: 'Talk to us',
   },
 ];
 
@@ -543,8 +558,8 @@ function App() {
           <div id="site-menu" className={`nav__panel${menuOpen ? ' is-open' : ''}`}>
             <ul className="nav__links">
               <li><a href="#apps" onClick={closeMenu}>Apps</a></li>
-              <li><a href="#products" onClick={closeMenu}>Products</a></li>
               <li><a href="#services" onClick={closeMenu}>Services</a></li>
+              <li><a href="#consulting" onClick={closeMenu}>Consulting</a></li>
               <li><a href="#pricing" onClick={closeMenu}>Pricing</a></li>
               <li><a href="#about" onClick={closeMenu}>About</a></li>
               <li><a href="#contact" onClick={closeMenu}>Contact</a></li>
@@ -559,14 +574,14 @@ function App() {
           <Mandala />
           <div className="container hero__layout">
             <div className="hero__copy">
-              <p className="section__eyebrow">An apps studio</p>
-              <h1>Ikshana makes apps for Indian culture, astrology, languages and learning.</h1>
+              <p className="section__eyebrow">Software · Apps · Consulting</p>
+              <h1>Software that moves your business forward</h1>
               <p className="hero__lead">
-                For Indians worldwide. Daily panchang and kundli, the languages of home, and learning that stays with you.
+                Custom app and website development, software consulting and staffing, and {APPS_CATALOG.length} apps we have already shipped.
               </p>
               <div className="hero__actions">
-                <a href="#apps" className="btn btn--primary">Explore our apps</a>
-                <a href="#contact" className="btn btn--ghost">Work with us</a>
+                <a href="#contact" className="btn btn--primary">Start a project</a>
+                <a href="#apps" className="btn btn--ghost">See our apps</a>
               </div>
             </div>
             <div className="hero__tray">
@@ -578,8 +593,31 @@ function App() {
                 ))}
               </ul>
               <p className="hero__tray-caption">
-                {APPS_CATALOG.length} apps — culture, astrology, languages and learning
+                {APPS_CATALOG.length} apps shipped on the App Store and Google Play
               </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="work section" id="what-we-do" aria-labelledby="work-title">
+          <div className="container">
+            <SectionHeading
+              id="work-title"
+              eyebrow="What we do"
+              title="Three lines of work"
+              sub="Our own products, software we build for clients, and people when a team needs more hands."
+            />
+            <div className="work__grid">
+              {PILLARS.map((pillar) => (
+                <article className="work-card" id={pillar.id === 'consulting' ? 'consulting' : undefined} key={pillar.id}>
+                  <h3>{pillar.title}</h3>
+                  <p>{pillar.desc}</p>
+                  <ul>
+                    {pillar.points.map((point) => <li key={point}>{point}</li>)}
+                  </ul>
+                  <a className="btn btn--ghost" href={pillar.href}>{pillar.link}</a>
+                </article>
+              ))}
             </div>
           </div>
         </section>
@@ -669,32 +707,13 @@ function App() {
           </section>
         )}
 
-        <section className="services section" id="services" aria-labelledby="services-title">
+        <section className="pricing section" id="services" aria-labelledby="pricing-title">
           <div className="container">
-            <SectionHeading
-              id="services-title"
-              eyebrow="Client work"
-              title="Services"
-              sub="The same studio also designs and builds software for other people."
-            />
-            <div className="services__grid">
-              {SERVICES.map((service) => (
-                <article className="service-card" key={service.title}>
-                  <span className="service-card__mark" aria-hidden="true" />
-                  <h3>{service.title}</h3>
-                  <p>{service.desc}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="pricing section" id="pricing" aria-labelledby="pricing-title">
-          <div className="container">
+            <div id="pricing" />
             <div id="website-pricing" />
             <SectionHeading
               id="pricing-title"
-              eyebrow="Build something"
+              eyebrow="Development"
               title="Websites and apps"
               sub="From a single page to a mobile app. Designed, built and looked after by a person, not a generator."
             />
@@ -716,10 +735,10 @@ function App() {
               <h2 className="section__title" id="about-title">Ikshana means to see</h2>
               <Rule />
               <p>
-                Ikshana — <span lang="hi">ईक्षण</span> — is Sanskrit for “to see.” We build apps that help Indians see the day clearly: the calendar and the vrat, the kundli, the language spoken at home, and the lesson in front of a child.
+                Ikshana — <span lang="hi">ईक्षण</span> — means “to see.” We ship our own apps, we build apps and websites for clients, and we consult and staff software teams.
               </p>
               <p>
-                When you need something of your own, we look at the real problem before we propose a build. Websites, mobile apps and small systems, delivered by someone you can write to.
+                Fourteen apps already on the stores are the proof. The same people take on a client build, a technical question, or a developer you need on the team.
               </p>
               <blockquote className="pullquote">
                 <p>We don’t just ask what you need built — we ask why it needs to exist.</p>
@@ -831,21 +850,19 @@ function App() {
                 </div>
               </div>
               <div className="form-group">
-                <label htmlFor="industry">What is this about?</label>
+                <label htmlFor="industry">Project type</label>
                 <select
                   id="industry"
                   name="industry"
                   value={formData.industry}
                   onChange={(event) => setFormData({ ...formData, industry: event.target.value })}
                 >
-                  <option value="">Choose a topic</option>
-                  <option>Culture and spirituality</option>
-                  <option>Astrology</option>
-                  <option>Language learning</option>
-                  <option>Education</option>
-                  <option>Utilities</option>
-                  <option>A website or app</option>
-                  <option>Something else</option>
+                  <option value="">Choose a project type</option>
+                  <option>App development</option>
+                  <option>Website development</option>
+                  <option>Software consulting</option>
+                  <option>Staffing</option>
+                  <option>Other</option>
                 </select>
               </div>
               <div className="form-group">
@@ -876,7 +893,7 @@ function App() {
         <div className="container footer__grid">
           <div className="footer__brand">
             <Wordmark />
-            <p>Apps for Indian culture, astrology, languages and learning.</p>
+            <p>Apps, websites, consulting and staffing for businesses.</p>
           </div>
           <nav className="footer__col" aria-label="On this page">
             <p className="footer__label">On this page</p>

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import App from './App';
 
-test('renders the apps studio headline', () => {
+test('renders the software company headline', () => {
   render(<App />);
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/culture, astrology, languages and learning/i);
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/software that moves your business forward/i);
 });
