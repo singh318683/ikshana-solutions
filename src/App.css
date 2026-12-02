@@ -279,8 +279,8 @@ a { color: var(--gold); }
 }
 
 .hero h1 {
-  font-size: clamp(2.5rem, 5vw, 4.35rem);
-  max-width: 14ch;
+  font-size: clamp(2.5rem, 5vw, 4.15rem);
+  max-width: 16ch;
   margin: 0.2rem 0 1rem;
 }
 
@@ -377,6 +377,56 @@ a { color: var(--gold); }
   color: var(--muted);
   border-color: var(--gold);
   cursor: wait;
+}
+
+/* WHAT WE DO */
+
+.work { background: var(--page); }
+
+.work__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+
+.work-card {
+  background: var(--card);
+  border: 1px solid var(--gold);
+  border-radius: 18px;
+  padding: 1.15rem 1.1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.work-card h3 { font-size: clamp(1.55rem, 2vw, 1.85rem); }
+
+.work-card > p { color: var(--ink-soft); }
+
+.work-card ul {
+  list-style: none;
+  margin: 0.15rem 0 0.35rem;
+  padding: 0;
+  width: 100%;
+  flex-grow: 1;
+}
+
+.work-card li {
+  position: relative;
+  padding: 0.4rem 0 0.4rem 1.15rem;
+  color: var(--ivory);
+  border-top: 1px solid rgba(212, 175, 55, 0.45);
+  font-size: 0.95rem;
+}
+
+.work-card li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: var(--gold);
+  font-weight: 700;
 }
 
 /* APPS */
@@ -1066,8 +1116,12 @@ a { color: var(--gold); }
 
 .admin-product__delete { color: var(--ivory); border-color: var(--gold); }
 
-#apps, #products, #services, #pricing, #about, #founder, #contact, #industries {
+#apps, #products, #services, #pricing, #about, #founder, #contact, #industries, #consulting, #what-we-do {
   scroll-margin-top: 5.25rem;
+}
+
+@media (min-width: 960px) {
+  .work__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (min-width: 720px) {
