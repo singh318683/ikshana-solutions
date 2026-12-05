@@ -811,7 +811,7 @@ function App() {
               <p>Tell us about the app, the site, or the problem. We reply within 24 hours.</p>
               <p>
                 Or write directly to{' '}
-                <a href="mailto:ikshanasolution123@gmail.com">ikshanasolution123@gmail.com</a>
+                <a href="mailto:info@ikshana-solutions.com">info@ikshana-solutions.com</a>
               </p>
             </div>
             <form
@@ -900,7 +900,7 @@ function App() {
             <a href="#apps">Apps</a>
             <a href="#products">Products</a>
             <a href="#contact">Contact</a>
-            <a href="mailto:ikshanasolution123@gmail.com">ikshanasolution123@gmail.com</a>
+            <a href="mailto:info@ikshana-solutions.com">info@ikshana-solutions.com</a>
           </nav>
           <nav className="footer__col" aria-label="Privacy policies">
             <p className="footer__label">Privacy</p>
