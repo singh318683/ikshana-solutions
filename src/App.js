@@ -1,9 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './App.css';
 import { auth, db } from './firebase';
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
 import { collection, onSnapshot, doc, setDoc, updateDoc, deleteDoc, addDoc, getDocs } from 'firebase/firestore';
 import { APPS_CATALOG } from './appsData';
+
+const BOOKING_URL = 'https://calendly.com/ikshana-solutions/free-20-minute-call';
+
+const WHATSAPP_URL = 'https://wa.me/18474450692?text=Hi%20Ikshana%2C%20I%27d%20like%20to%20talk%20about%20a%20project';
 
 const FILTER_ORDER = [
   'Spiritual & Astrology',
@@ -119,6 +123,56 @@ const APP_TIERS = [
     note: 'starting at',
     features: ['Custom architecture', 'Admin dashboard and analytics', 'Notifications, payments, auth', 'Ongoing maintenance'],
     highlight: false,
+  },
+];
+
+const PROCESS_STEPS = [
+  {
+    number: '1',
+    title: 'Free discovery call',
+    time: '20 minutes',
+    body: 'We learn your goals and say honestly whether we\u2019re the right fit.',
+  },
+  {
+    number: '2',
+    title: 'Proposal',
+    time: 'Within 2 to 3 days',
+    body: 'Fixed scope, price and timeline in writing.',
+  },
+  {
+    number: '3',
+    title: 'Design and build',
+    time: '2 to 8 weeks depending on scope',
+    body: 'Weekly updates and a preview link you can try.',
+  },
+  {
+    number: '4',
+    title: 'Launch and support',
+    time: 'Launch, then 30 days',
+    body: 'We publish to the web, App Store or Google Play, then 30 days of free bug fixes.',
+  },
+];
+
+const PROCESS_FAQ = [
+  {
+    question: 'How do payments work?',
+    answer: '50% upfront to start, 50% at launch. Larger projects can be split into milestones. We accept bank transfer and PayPal.',
+  },
+  {
+    question: 'Who owns the code and the app?',
+    answer: 'You do. Once the final payment is made, the source code, designs and the store and hosting accounts are yours.',
+  },
+  {
+    question: 'What happens after launch?',
+    answer: '30 days of free bug fixes, then optional monthly support and maintenance plans.',
+  },
+  {
+    question: 'How long does a project take?',
+    answer: 'A simple website takes about 1 to 2 weeks, and most mobile apps take 3 to 8 weeks. You\u2019ll get a firm timeline in the proposal.',
+  },
+  {
+    question: 'Do you work with clients outside the US?',
+    answer: 'Yes. We work with businesses in the US, India and elsewhere, over video calls, email and WhatsApp.',
   },
 ];
 
@@ -370,6 +424,93 @@ function PricingCard({ tier }) {
   );
 }
 
+function WhatsAppIcon() {
+  return (
+    <svg className="whatsapp-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        fill="currentColor"
+        d="M12.04 2C6.58 2 2.15 6.4 2.15 11.83c0 1.74.46 3.44 1.34 4.94L2 22l5.39-1.41a10.1 10.1 0 0 0 4.65 1.18h.01c5.46 0 9.89-4.4 9.89-9.83C21.94 6.4 17.5 2 12.04 2zm5.76 13.89c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.12.11-1.81-.11-.41-.14-.95-.31-1.63-.61-2.87-1.24-4.74-4.13-4.88-4.32-.14-.19-1.15-1.53-1.15-2.92 0-1.39.73-2.07.99-2.35.26-.28.57-.35.76-.35h.54c.17 0 .4-.06.63.48.24.56.8 1.94.87 2.08.07.14.12.31.02.49-.09.19-.14.31-.28.48-.14.17-.29.37-.42.5-.14.14-.28.28-.12.55.16.27.72 1.18 1.54 1.91 1.06.94 1.95 1.23 2.22 1.37.28.14.44.12.6-.07.16-.19.69-.8.87-1.08.19-.27.37-.23.63-.14.26.09 1.64.77 1.92.91.28.14.47.21.54.33.07.12.07.68-.17 1.36z"
+      />
+    </svg>
+  );
+}
+
+function FaqList({ items }) {
+  const [openIndex, setOpenIndex] = useState(-1);
+  const buttonRefs = useRef([]);
+
+  const focusAt = (index) => {
+    const next = (index + items.length) % items.length;
+    buttonRefs.current[next]?.focus();
+  };
+
+  const onKeyDown = (event, index) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      focusAt(index + 1);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      focusAt(index - 1);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      focusAt(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      focusAt(items.length - 1);
+    }
+  };
+
+  return (
+    <div className="faq">
+      <h3 className="faq__title" id="faq-title">Common questions</h3>
+      <div className="faq__list">
+        {items.map((item, index) => {
+          const open = openIndex === index;
+          const buttonId = `faq-button-${index}`;
+          const panelId = `faq-panel-${index}`;
+          return (
+            <div className={`faq__item${open ? ' is-open' : ''}`} key={item.question}>
+              <h4 className="faq__heading">
+                <button
+                  ref={(node) => { buttonRefs.current[index] = node; }}
+                  id={buttonId}
+                  className="faq__button"
+                  type="button"
+                  aria-expanded={open}
+                  aria-controls={panelId}
+                  onClick={() => setOpenIndex(open ? -1 : index)}
+                  onKeyDown={(event) => onKeyDown(event, index)}
+                >
+                  <span>{item.question}</span>
+                  <svg className="faq__chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path
+                      d="M6 9l6 6 6-6"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+              </h4>
+              <div
+                id={panelId}
+                className="faq__panel"
+                role="region"
+                aria-labelledby={buttonId}
+                hidden={!open}
+              >
+                <p>{item.answer}</p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function GearIcon() {
   return (
     <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
@@ -579,6 +720,7 @@ function App() {
               <li><a href="#services" onClick={closeMenu}>Services</a></li>
               <li><a href="#consulting" onClick={closeMenu}>Consulting</a></li>
               <li><a href="#pricing" onClick={closeMenu}>Pricing</a></li>
+              <li><a href="#process" onClick={closeMenu}>How we work</a></li>
               <li><a href="#about" onClick={closeMenu}>About</a></li>
               <li><a href="#contact" onClick={closeMenu}>Contact</a></li>
             </ul>
@@ -747,6 +889,28 @@ function App() {
           </div>
         </section>
 
+        <section className="process section" id="process" aria-labelledby="process-title">
+          <div className="container">
+            <SectionHeading
+              id="process-title"
+              eyebrow="Process"
+              title="How we work"
+              sub="Four steps from the first conversation to a live site or app. The price and the timeline are in writing before any build starts."
+            />
+            <ol className="process__grid">
+              {PROCESS_STEPS.map((step) => (
+                <li className="process-card" key={step.number}>
+                  <span className="process-card__number" aria-hidden="true">{step.number}</span>
+                  <h3>{step.title}</h3>
+                  <p className="process-card__time">{step.time}</p>
+                  <p>{step.body}</p>
+                </li>
+              ))}
+            </ol>
+            <FaqList items={PROCESS_FAQ} />
+          </div>
+        </section>
+
         <section className="about section" id="about" aria-labelledby="about-title">
           <div className="container about__layout">
             <div className="about__copy">
@@ -833,7 +997,29 @@ function App() {
                 <a href="mailto:info@ikshana-solutions.com">info@ikshana-solutions.com</a>
               </p>
             </div>
-            <form
+            <div className="contact__panel">
+              <div className="contact__actions">
+              <a
+                className="btn btn--primary"
+                href={BOOKING_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Book a free 20-minute call
+                <span className="visually-hidden"> (opens in a new tab)</span>
+              </a>
+              <a
+                className="btn btn--whatsapp"
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <WhatsAppIcon />
+                Chat on WhatsApp
+                <span className="visually-hidden"> (opens in a new tab)</span>
+              </a>
+              </div>
+              <form
               className="contact__form"
               onSubmit={(event) => {
                 event.preventDefault();
@@ -903,7 +1089,8 @@ function App() {
                 {formStatus === 'sent' ? 'Message sent. We will reply within 24 hours.' : ''}
                 {formStatus === 'error' ? 'Something went wrong. Please try again, or email us directly.' : ''}
               </p>
-            </form>
+              </form>
+            </div>
           </div>
         </section>
       </main>
@@ -918,6 +1105,7 @@ function App() {
             <p className="footer__label">On this page</p>
             <a href="#apps">Apps</a>
             <a href="#products">Products</a>
+            <a href="#process">How we work</a>
             <a href="#contact">Contact</a>
             <a href="mailto:info@ikshana-solutions.com">info@ikshana-solutions.com</a>
           </nav>
@@ -935,6 +1123,16 @@ function App() {
           </button>
         </div>
       </footer>
+
+      <a
+        className="whatsapp-float"
+        href={WHATSAPP_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat on WhatsApp (opens in a new tab)"
+      >
+        <WhatsAppIcon />
+      </a>
 
       {showAdminLogin && (
         <div className="modal-overlay" onClick={() => setShowAdminLogin(false)}>

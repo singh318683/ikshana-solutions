@@ -411,6 +411,24 @@ a { color: var(--gold); }
 
 .btn--ghost:hover { background: var(--maroon); color: var(--ivory); }
 
+.btn--whatsapp {
+  background: transparent;
+  color: var(--ivory);
+  border-color: var(--gold);
+}
+
+.btn--whatsapp:hover {
+  background: rgba(37, 211, 102, 0.1);
+  color: var(--ivory);
+}
+
+.whatsapp-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: 0 0 auto;
+  color: #25D366;
+}
+
 .btn--full { width: 100%; }
 
 .btn:disabled {
@@ -780,6 +798,117 @@ a { color: var(--gold); }
   font-weight: 700;
 }
 
+/* HOW WE WORK */
+
+.process {
+  background: var(--page);
+  border-top: 1px solid rgba(212, 175, 55, 0.35);
+}
+
+.process__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+
+.process-card {
+  background: var(--card);
+  border: 1px solid var(--gold);
+  border-radius: 18px;
+  padding: 1.15rem 1.1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.process-card__number {
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--gold);
+}
+
+.process-card h3 { font-size: clamp(1.35rem, 2vw, 1.6rem); }
+
+.process-card__time {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.process-card p:last-child {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.faq {
+  max-width: 44rem;
+  margin: 2.5rem auto 0;
+}
+
+.faq__title {
+  text-align: center;
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  margin-bottom: 0.85rem;
+}
+
+.faq__list { border-top: 1px solid rgba(212, 175, 55, 0.45); }
+
+.faq__item { border-bottom: 1px solid rgba(212, 175, 55, 0.45); }
+
+.faq__heading {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+.faq__button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 52px;
+  padding: 0.9rem 0.15rem;
+  border: 0;
+  background: transparent;
+  color: var(--ivory);
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2vw, 1.45rem);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.faq__button:hover { color: var(--gold); }
+
+.faq__chevron {
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: 0 0 auto;
+  color: var(--gold);
+  transition: transform 0.2s ease;
+}
+
+.faq__item.is-open .faq__chevron { transform: rotate(180deg); }
+
+.faq__panel {
+  padding: 0 2.2rem 1rem 0.15rem;
+  color: var(--ink-soft);
+}
+
+.faq__panel[hidden] { display: none; }
+
 /* ABOUT + FOUNDER */
 
 .about { background: var(--sand); }
@@ -934,6 +1063,29 @@ a { color: var(--gold); }
 
 .contact__intro a { font-weight: 700; }
 
+.contact__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.contact__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.contact__actions .btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  gap: 0.55rem;
+  padding: 0.7rem 1.1rem;
+  text-align: center;
+  white-space: normal;
+}
+
 .contact__form {
   background: var(--paper);
   border: 1px solid var(--gold);
@@ -1059,6 +1211,33 @@ a { color: var(--gold); }
 
 .admin-trigger:hover { color: var(--ivory); }
 
+.whatsapp-float {
+  position: fixed;
+  z-index: 90;
+  right: 1.15rem;
+  bottom: 1.15rem;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--card);
+  color: #25D366;
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  text-decoration: none;
+}
+
+.whatsapp-float:hover {
+  background: var(--page);
+  border-color: rgba(37, 211, 102, 0.7);
+}
+
+.whatsapp-float .whatsapp-icon {
+  width: 26px;
+  height: 26px;
+}
+
 /* ADMIN */
 
 .modal-overlay {
@@ -1157,7 +1336,7 @@ a { color: var(--gold); }
 
 .admin-product__delete { color: var(--ivory); border-color: var(--gold); }
 
-#apps, #products, #services, #pricing, #about, #founder, #contact, #industries, #consulting, #what-we-do {
+#apps, #products, #services, #pricing, #process, #about, #founder, #contact, #industries, #consulting, #what-we-do {
   scroll-margin-top: 5.25rem;
 }
 
@@ -1169,11 +1348,19 @@ a { color: var(--gold); }
   .apps__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .services__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pricing__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .process__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .app-icon { width: 56px; height: 56px; }
 }
 
 @media (min-width: 1100px) {
   .apps__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .process__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1040px) and (max-width: 1240px) {
+  .nav__links { gap: 0.7rem; }
+  .nav__panel { gap: 0.85rem; }
+  .nav__links a { font-size: 0.92rem; }
 }
 
 @media (max-width: 1039px) {
@@ -1215,7 +1402,15 @@ a { color: var(--gold); }
     grid-template-columns: 1fr;
   }
   .hero h1 { max-width: 18ch; }
-  .hero__icons .app-icon { width: 48px; height: 48px; border-radius: 13px; }
+  .hero__tray { max-width: 100%; min-width: 0; }
+  .hero__icons { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .hero__icons .app-icon {
+    width: 100%;
+    max-width: 48px;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 13px;
+  }
   .hero__mandala {
     width: 152px;
     left: auto;
@@ -1241,6 +1436,38 @@ a { color: var(--gold); }
     top: 7.4rem;
     transform: none;
     opacity: 0.34;
+  }
+}
+
+@media (max-width: 767px) {
+  /* Keep a clear channel on the right so the corner button never sits on
+     the scroll cue or on type. The hero also keeps space under the cue,
+     and the footer keeps space under the copyright. */
+  .container,
+  .footer__bottom {
+    width: min(1120px, calc(100% - 0.875rem - 4rem));
+    margin-left: 0.875rem;
+    margin-right: 4rem;
+  }
+
+  .whatsapp-float {
+    width: 46px;
+    height: 46px;
+    right: 0.55rem;
+    bottom: calc(0.7rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .whatsapp-float .whatsapp-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .hero {
+    padding-bottom: calc(2.25rem + 46px + 0.85rem);
+  }
+
+  .footer {
+    padding-bottom: calc(1.25rem + 46px + 1rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
