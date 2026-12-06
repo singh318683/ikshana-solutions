@@ -274,6 +274,24 @@ function Mandala() {
   );
 }
 
+function ScrollCue() {
+  return (
+    <a className="hero__scroll" href="#what-we-do" aria-label="Scroll to what we do">
+      <span aria-hidden="true">Scroll</span>
+      <svg className="hero__scroll-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path
+          d="M6 9l6 6 6-6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </a>
+  );
+}
+
 function AppleMark() {
   return (
     <svg className="store-badge__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -571,8 +589,8 @@ function App() {
 
       <main id="main">
         <section className="hero">
-          <Mandala />
           <div className="container hero__layout">
+            <Mandala />
             <div className="hero__copy">
               <p className="section__eyebrow">Software · Apps · Consulting</p>
               <h1>Software that moves your business forward</h1>
@@ -597,6 +615,7 @@ function App() {
               </p>
             </div>
           </div>
+          <ScrollCue />
         </section>
 
         <section className="work section" id="what-we-do" aria-labelledby="work-title">
