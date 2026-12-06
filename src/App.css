@@ -1264,6 +1264,56 @@ a { color: var(--gold); }
   .hero__scroll { margin-top: 0.35rem; }
 }
 
+@media (min-width: 861px) {
+  /* Icon panel scales with the viewport, about 25–40% above the 58px base,
+     and shrinks on short screens so the hero still fits the first view. */
+  .hero {
+    --hero-icon: clamp(3.4rem, min(5.6vw, 10.2vh), 5.05rem);
+    --hero-icon: clamp(3.4rem, min(5.6vw, 10.2svh), 5.05rem);
+  }
+
+  .hero__layout {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: clamp(1.35rem, min(2.4vw, 3.5vh), 2.5rem);
+    gap: clamp(1.35rem, min(2.4vw, 3.5svh), 2.5rem);
+  }
+
+  .hero__tray {
+    width: calc(var(--hero-icon) * 6.08);
+    max-width: 100%;
+    justify-self: end;
+    padding:
+      calc(var(--hero-icon) * 0.26)
+      calc(var(--hero-icon) * 0.22)
+      calc(var(--hero-icon) * 0.22);
+    border-radius: calc(var(--hero-icon) * 0.46);
+  }
+
+  .hero__icons { gap: calc(var(--hero-icon) * 0.16); }
+
+  .hero__icons .app-icon {
+    width: var(--hero-icon);
+    height: var(--hero-icon);
+    border-radius: calc(var(--hero-icon) * 0.28);
+  }
+
+  .hero__tray-caption {
+    margin-top: calc(var(--hero-icon) * 0.2);
+    font-size: clamp(0.88rem, min(1.05vw, 1.7vh), 1.02rem);
+    font-size: clamp(0.88rem, min(1.05vw, 1.7svh), 1.02rem);
+  }
+
+  .hero__mandala {
+    width: calc(var(--hero-icon) * 7.5);
+    height: auto;
+    top: 50%;
+    bottom: auto;
+    left: auto;
+    right: calc(var(--hero-icon) * -0.71);
+    transform: translateY(-50%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
