@@ -145,7 +145,7 @@ const APPS = [
     tags: ['Games', 'Puzzle', 'Match-3'],
     iconUrl: 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/40/8a/e6/408ae660-2be4-8970-2e6c-4a4d9fc3875b/AppIcon-1x_U007ephone-0-1-85-220-0.png/512x512bb.jpg',
     appStoreLink: 'https://apps.apple.com/us/app/masalamayhem/id6816749308',
-    playStoreLink: '',
+    playStoreLink: 'https://play.google.com/store/apps/details?id=com.ikshana.masalamayhem',
   },
   {
     id: 'mathquest',
