@@ -34,6 +34,7 @@ const PRIVACY_PAGES = [
   { href: '/privacy.html', label: 'Vedic Math privacy (short)' },
   { href: '/privacy-mathquest.html', label: 'MathQuest privacy' },
   { href: '/privacy-parking-radar.html', label: 'Parking Radar privacy' },
+  { href: '/privacy-vikiran.html', label: 'Vikiran privacy' },
 ];
 
 const PILLARS = [
