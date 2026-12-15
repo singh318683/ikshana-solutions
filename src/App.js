@@ -200,6 +200,19 @@ const FOCUS_AREAS = [
   },
 ];
 
+// Client websites shown in the Websites section, directly below the Apps catalog.
+const CLIENT_WEBSITES = [
+  {
+    id: 'art-by-anuprita',
+    name: 'Art by Anuprita',
+    tagline: 'Gallery and studio site for artist Anuprita Khare',
+    desc: 'A gallery and studio website for multidisciplinary artist Anuprita Khare and her Indian folk paintings, made with natural pigments and handmade materials. It includes a gallery of original works for sale, an art forms map, a weekly Art of the Week feature, a studio journal, book reviews and a commission request form.',
+    tags: ['Client website', 'Art gallery', 'Commissions', 'Journal'],
+    url: 'https://www.artbyanuprita.com',
+    image: '/websites/art-by-anuprita.jpg',
+  },
+];
+
 const DEFAULT_PRODUCTS = [
   {
     id: 'farmsense',
@@ -718,6 +731,7 @@ function App() {
           <div id="site-menu" className={`nav__panel${menuOpen ? ' is-open' : ''}`}>
             <ul className="nav__links">
               <li><a href="#apps" onClick={closeMenu}>Apps</a></li>
+              <li><a href="#websites" onClick={closeMenu}>Websites</a></li>
               <li><a href="#services" onClick={closeMenu}>Services</a></li>
               <li><a href="#consulting" onClick={closeMenu}>Consulting</a></li>
               <li><a href="#pricing" onClick={closeMenu}>Pricing</a></li>
@@ -815,6 +829,49 @@ function App() {
                   <h3 className="app-card__name">{app.name}</h3>
                   <p className="app-card__tagline">{app.tagline}</p>
                   <StoreLinks app={app} />
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="websites section" id="websites" aria-labelledby="websites-title">
+          <div className="container">
+            <SectionHeading
+              id="websites-title"
+              eyebrow="Client work"
+              title="Websites"
+              sub="Websites we have designed and built for clients."
+            />
+            <div className="websites__grid">
+              {CLIENT_WEBSITES.map((site) => (
+                <article className="website-card" id={'website-' + site.id} key={site.id}>
+                  <a
+                    className="website-card__shot"
+                    href={site.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={'Visit ' + site.name + ' (opens in a new tab)'}
+                  >
+                    <img src={site.image} alt={site.name + ' website homepage'} width="1440" height="900" loading="lazy" />
+                  </a>
+                  <div className="website-card__body">
+                    <p className="website-card__label">Client website</p>
+                    <h3 className="app-card__name">{site.name}</h3>
+                    <p className="app-card__tagline website-card__tagline">{site.tagline}</p>
+                    <p className="product-card__desc">{site.desc}</p>
+                    <ul className="tag-row">
+                      {site.tags.map((tag) => <li key={tag}>{tag}</li>)}
+                    </ul>
+                    <a
+                      className="btn btn--primary website-card__cta"
+                      href={site.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Visit website <span aria-hidden="true">&#8599;</span>
+                    </a>
+                  </div>
                 </article>
               ))}
             </div>
@@ -1105,6 +1162,7 @@ function App() {
           <nav className="footer__col" aria-label="On this page">
             <p className="footer__label">On this page</p>
             <a href="#apps">Apps</a>
+            <a href="#websites">Websites</a>
             <a href="#products">Products</a>
             <a href="#process">How we work</a>
             <a href="#contact">Contact</a>
