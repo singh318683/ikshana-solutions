@@ -922,7 +922,7 @@ function App() {
                 Ikshana — <span lang="hi">ईक्षण</span> — means “to see.” We ship our own apps, we build apps and websites for clients, and we consult and staff software teams.
               </p>
               <p>
-                Fourteen apps already on the stores are the proof. The same people take on a client build, a technical question, or a developer you need on the team.
+                {APPS_CATALOG.length} apps already on the stores are the proof. The same people take on a client build, a technical question, or a developer you need on the team.
               </p>
               <blockquote className="pullquote">
                 <p>We don’t just ask what you need built — we ask why it needs to exist.</p>
