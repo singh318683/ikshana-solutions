@@ -97,7 +97,7 @@ const APPS = [
     tags: ['Education', 'Bengali', 'Language'],
     iconUrl: 'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/7c/3f/3e/7c3f3ea5-7fd8-2732-609f-3fd39f86c9e8/AppIcon-0-1x_U007epad-0-1-85-220-0.png/512x512bb.jpg',
     appStoreLink: 'https://apps.apple.com/us/app/learn-bengali-shikho/id6814858924',
-    playStoreLink: '',
+    playStoreLink: 'https://play.google.com/store/apps/details?id=com.ikshana.bengalishikho',
   },
   {
     id: 'tamil-shikho',
