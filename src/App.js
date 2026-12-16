@@ -177,6 +177,20 @@ const PROCESS_FAQ = [
   },
 ];
 
+const SKILLS = [
+  'Android App Development',
+  'WordPress',
+  'Mobile App Development',
+  'iOS Development',
+  'React Native',
+  'Landing Page',
+  'App Store Optimization',
+  'Web Development',
+  'Expo.io',
+  'TypeScript',
+  'Supabase',
+];
+
 const FOCUS_AREAS = [
   {
     title: 'Culture and spirituality',
@@ -733,6 +747,7 @@ function App() {
               <li><a href="#apps" onClick={closeMenu}>Apps</a></li>
               <li><a href="#websites" onClick={closeMenu}>Websites</a></li>
               <li><a href="#services" onClick={closeMenu}>Services</a></li>
+              <li><a href="#skills" onClick={closeMenu}>Skills</a></li>
               <li><a href="#consulting" onClick={closeMenu}>Consulting</a></li>
               <li><a href="#pricing" onClick={closeMenu}>Pricing</a></li>
               <li><a href="#process" onClick={closeMenu}>How we work</a></li>
@@ -944,6 +959,17 @@ function App() {
             <div className="pricing__grid">
               {APP_TIERS.map((tier) => <PricingCard tier={tier} key={tier.name} />)}
             </div>
+          </div>
+        </section>
+
+        <section className="skills section" id="skills" aria-labelledby="skills-title">
+          <div className="container">
+            <SectionHeading id="skills-title" title="Skills" />
+            <ul className="skills__grid">
+              {SKILLS.map((skill) => (
+                <li key={skill}>{skill}</li>
+              ))}
+            </ul>
           </div>
         </section>
 
@@ -1164,6 +1190,7 @@ function App() {
             <a href="#apps">Apps</a>
             <a href="#websites">Websites</a>
             <a href="#products">Products</a>
+            <a href="#skills">Skills</a>
             <a href="#process">How we work</a>
             <a href="#contact">Contact</a>
             <a href="mailto:info@ikshana-solutions.com">info@ikshana-solutions.com</a>
