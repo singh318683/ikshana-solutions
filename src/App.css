@@ -1575,19 +1575,23 @@ a { color: var(--gold); }
 }
 
 .website-card__shot {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
   background: var(--page);
   border-bottom: 1px solid var(--gold);
   overflow: hidden;
 }
 
+/* Natural ratio, uncropped. contain avoids cover-crop if a height is set later. */
 .website-card__shot img {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  object-position: top;
+  min-width: 0;
+  object-fit: contain;
+  object-position: center;
 }
 
 .website-card__body {
@@ -1622,11 +1626,6 @@ a { color: var(--gold); }
   .website-card__shot {
     border-bottom: 0;
     border-right: 1px solid var(--gold);
-  }
-
-  .website-card__shot img {
-    height: 100%;
-    aspect-ratio: auto;
   }
 
   .website-card__body {
