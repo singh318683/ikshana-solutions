@@ -85,7 +85,7 @@ const APPS = [
     tags: ['Education', 'Gujarati', 'Language'],
     iconUrl: 'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b0/11/58/b011589f-32cd-a947-3927-83b27d4f30bd/AppIcon-0-1x_U007epad-0-1-85-220-0.png/512x512bb.jpg',
     appStoreLink: 'https://apps.apple.com/us/app/learn-gujarati-shikho/id6814563437',
-    playStoreLink: '',
+    playStoreLink: 'https://play.google.com/store/apps/details?id=com.ikshana.gujaratishikho',
   },
   {
     id: 'bengali-shikho',
