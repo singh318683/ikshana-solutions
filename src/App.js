@@ -4,6 +4,7 @@ import { auth, db } from './firebase';
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
 import { collection, onSnapshot, doc, setDoc, updateDoc, deleteDoc, addDoc, getDocs } from 'firebase/firestore';
 import { APPS_CATALOG } from './appsData';
+import { buildCaseStudies } from './caseStudies';
 
 const BOOKING_URL = 'https://calendly.com/ikshana-solutions/free-20-minute-call';
 
@@ -28,6 +29,8 @@ function buildFilters(apps) {
 }
 
 const APP_FILTERS = buildFilters(APPS_CATALOG);
+const CASE_STUDIES = buildCaseStudies(APPS_CATALOG);
+const SHIPPED_APP_COUNT = APPS_CATALOG.length;
 
 const PRIVACY_PAGES = [
   { href: '/privacy-vedic-math.html', label: 'Vedic Math privacy' },
@@ -46,7 +49,7 @@ const PILLARS = [
       'Culture, astrology, languages and learning',
       'Live on the App Store and Google Play',
       'The same people who take on client work',
-      'Fourteen shipped, and we keep building',
+      `${SHIPPED_APP_COUNT} shipped, and we keep building`,
     ],
     href: '#apps',
     link: 'Our apps',
@@ -393,9 +396,30 @@ function PlayMark() {
   );
 }
 
+function WebMark() {
+  return (
+    <svg className="store-badge__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <circle cx="8" cy="8" r="6.1" fill="none" stroke="currentColor" strokeWidth="1.3" />
+      <path d="M2.2 8h11.6M8 1.9c1.7 1.8 2.6 3.8 2.6 6.1S9.7 12.3 8 14.1C6.3 12.3 5.4 10.3 5.4 8S6.3 3.7 8 1.9z" fill="none" stroke="currentColor" strokeWidth="1.3" />
+    </svg>
+  );
+}
+
 function StoreLinks({ app }) {
   return (
     <div className="store-row">
+      {app.webLink ? (
+        <a
+          className="store-badge"
+          href={app.webLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${app.name} on the web`}
+        >
+          <WebMark />
+          <span>Web</span>
+        </a>
+      ) : null}
       {app.appStoreLink ? (
         <a
           className="store-badge"
@@ -420,6 +444,94 @@ function StoreLinks({ app }) {
           <span>Google Play</span>
         </a>
       ) : null}
+    </div>
+  );
+}
+
+function CaseStudyList({ studies, openId, onToggle }) {
+  return (
+    <div className="cases__list">
+      {studies.map((study) => {
+        const open = openId === study.appId;
+        const buttonId = `case-button-${study.appId}`;
+        const panelId = `case-panel-${study.appId}`;
+        return (
+          <article
+            className={`case-card${open ? ' is-open' : ''}`}
+            id={`case-${study.appId}`}
+            key={study.appId}
+          >
+            <h3 className="case-card__heading">
+              <button
+                id={buttonId}
+                className="case-card__button"
+                type="button"
+                aria-expanded={open}
+                aria-controls={panelId}
+                onClick={() => onToggle(study.appId)}
+              >
+                <AppIcon name={study.name} iconUrl={study.iconUrl} />
+                <span className="case-card__summary">
+                  <span className="case-card__name">{study.name}</span>
+                  <span className="case-card__tagline">{study.tagline}</span>
+                  <span className="case-card__platforms">{study.platforms}</span>
+                </span>
+                <svg className="case-card__chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path
+                    d="M6 9l6 6 6-6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            </h3>
+            <div
+              id={panelId}
+              className="case-card__panel"
+              role="region"
+              aria-labelledby={buttonId}
+              hidden={!open}
+            >
+              <div className="case-card__block">
+                <h4>The idea</h4>
+                <p>{study.idea}</p>
+              </div>
+              <div className="case-card__block">
+                <h4>What we built</h4>
+                <p>{study.built}</p>
+              </div>
+              <div className="case-card__block">
+                <h4>Features</h4>
+                <ul>
+                  {study.features.map((feature) => (
+                    <li key={feature}>{feature}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="case-card__links">
+                {study.links.map((link) => (
+                  <a
+                    key={link.href}
+                    className="store-badge"
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${study.name} on ${link.label}`}
+                  >
+                    {link.kind === 'web' ? <WebMark /> : null}
+                    {link.kind === 'ios' ? <AppleMark /> : null}
+                    {link.kind === 'android' ? <PlayMark /> : null}
+                    <span>{link.label}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </article>
+        );
+      })}
     </div>
   );
 }
@@ -554,6 +666,7 @@ function App() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [appFilter, setAppFilter] = useState('All');
+  const [openCaseId, setOpenCaseId] = useState('');
   const [formData, setFormData] = useState({ from_name: '', from_email: '', industry: '', message: '' });
   const [formStatus, setFormStatus] = useState('idle');
 
@@ -692,6 +805,20 @@ function App() {
   }, []);
 
   useEffect(() => {
+    const openFromHash = () => {
+      const hash = window.location.hash.replace(/^#/, '');
+      if (!hash.startsWith('case-') || hash === 'case-studies') return;
+      const appId = hash.slice('case-'.length);
+      if (CASE_STUDIES.some((study) => study.appId === appId)) {
+        setOpenCaseId(appId);
+      }
+    };
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+    return () => window.removeEventListener('hashchange', openFromHash);
+  }, []);
+
+  useEffect(() => {
     const onKey = (event) => {
       if (event.key !== 'Escape') return;
       if (showAdminPanel) setShowAdminPanel(false);
@@ -745,6 +872,7 @@ function App() {
           <div id="site-menu" className={`nav__panel${menuOpen ? ' is-open' : ''}`}>
             <ul className="nav__links">
               <li><a href="#apps" onClick={closeMenu}>Apps</a></li>
+              <li><a href="#case-studies" onClick={closeMenu}>Case studies</a></li>
               <li><a href="#websites" onClick={closeMenu}>Websites</a></li>
               <li><a href="#services" onClick={closeMenu}>Services</a></li>
               <li><a href="#skills" onClick={closeMenu}>Skills</a></li>
@@ -767,7 +895,7 @@ function App() {
               <p className="section__eyebrow">Software · Apps · Consulting</p>
               <h1>Software that moves your business forward</h1>
               <p className="hero__lead">
-                Custom app and website development, software consulting and staffing, and {APPS_CATALOG.length} apps we have already shipped.
+                Custom app and website development, software consulting and staffing, and {SHIPPED_APP_COUNT} apps we have already shipped.
               </p>
               <div className="hero__actions">
                 <a href="#contact" className="btn btn--primary">Start a project</a>
@@ -783,7 +911,7 @@ function App() {
                 ))}
               </ul>
               <p className="hero__tray-caption">
-                {APPS_CATALOG.length} apps shipped on the App Store and Google Play
+                {SHIPPED_APP_COUNT} apps shipped on the App Store and Google Play
               </p>
             </div>
           </div>
@@ -819,7 +947,7 @@ function App() {
               id="apps-title"
               eyebrow="The collection"
               title="Explore our apps"
-              sub="Icon, name and where to get it. Filter by the kind of thing you came for."
+              sub="Icon, name and where to get it. Filter by the kind of thing you came for, or open a case study for the full story."
             />
             <div className="filters" role="toolbar" aria-label="Filter apps">
               {APP_FILTERS.map((label) => (
@@ -844,9 +972,28 @@ function App() {
                   <h3 className="app-card__name">{app.name}</h3>
                   <p className="app-card__tagline">{app.tagline}</p>
                   <StoreLinks app={app} />
+                  <a className="app-card__case" href={`#case-${app.id}`}>
+                    Case study
+                  </a>
                 </article>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section className="cases section" id="case-studies" aria-labelledby="cases-title">
+          <div className="container">
+            <SectionHeading
+              id="cases-title"
+              eyebrow="Portfolio"
+              title="App case studies"
+              sub={`${SHIPPED_APP_COUNT} apps we designed, built and published ourselves. Open a study for the idea, what shipped, and where to get it.`}
+            />
+            <CaseStudyList
+              studies={CASE_STUDIES}
+              openId={openCaseId}
+              onToggle={(appId) => setOpenCaseId((current) => (current === appId ? '' : appId))}
+            />
           </div>
         </section>
 
@@ -1005,7 +1152,7 @@ function App() {
                 Ikshana — <span lang="hi">ईक्षण</span> — means “to see.” We ship our own apps, we build apps and websites for clients, and we consult and staff software teams.
               </p>
               <p>
-                {APPS_CATALOG.length} apps already on the stores are the proof. The same people take on a client build, a technical question, or a developer you need on the team.
+                {SHIPPED_APP_COUNT} apps already on the stores are the proof. The same people take on a client build, a technical question, or a developer you need on the team.
               </p>
               <blockquote className="pullquote">
                 <p>We don’t just ask what you need built — we ask why it needs to exist.</p>
@@ -1188,6 +1335,7 @@ function App() {
           <nav className="footer__col" aria-label="On this page">
             <p className="footer__label">On this page</p>
             <a href="#apps">Apps</a>
+            <a href="#case-studies">Case studies</a>
             <a href="#websites">Websites</a>
             <a href="#products">Products</a>
             <a href="#skills">Skills</a>

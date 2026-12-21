@@ -14,6 +14,7 @@ const APPS = [
     iconUrl: 'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/92/e8/d6/92e8d699-58f6-3df7-43eb-76cd4bff5e3c/AppIcon-0-1x_U007ephone-0-1-85-220-0.png/512x512bb.jpg',
     appStoreLink: 'https://apps.apple.com/us/app/tithi/id6816425574',
     playStoreLink: 'https://play.google.com/store/apps/details?id=com.ikshana.tithi',
+    webLink: 'https://tithi-mocha.vercel.app/',
   },
   {
     id: 'drishti',
